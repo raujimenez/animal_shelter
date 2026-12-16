@@ -2,18 +2,30 @@
 session_start();
 if(!empty($_SESSION['username']))
 {
-    header('Location: profile.php');
+    header('Location: profile.php'); exit;
 }
 include("src/initialization.php");
 $conn = OpenCon();
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $username = $_POST['username'];
-    $password = $_POST['password'];
-    $sql = "SELECT Uname, P_Password FROM PROFILE WHERE Uname = '$username' AND P_Password = '$password';";
-    $result = $conn->query($sql);
-    if ($result->num_rows > 0) {
-        $new_result = $conn->query("SELECT * FROM PROFILE WHERE Uname = '$username' AND P_Password = '$password';");
-        $all_user_info = $new_result->fetch_assoc();
+    $username = $_POST['username'] ?? '';
+    $password = $_POST['password'] ?? '';
+    $result = db_query($conn, "SELECT * FROM PROFILE WHERE Uname = ?;", [$username]);
+    $all_user_info = $result ? $result->fetch_assoc() : null;
+    $valid = false;
+    if ($all_user_info) {
+        $stored = $all_user_info['P_Password'];
+        if (password_get_info($stored)['algo'] !== null) {
+            $valid = password_verify($password, $stored);
+        } elseif (hash_equals($stored, $password)) {
+            // legacy plaintext row: accept once and upgrade it to a hash
+            $valid = true;
+            db_query($conn, "UPDATE PROFILE SET P_Password = ? WHERE PID = ?;", [password_hash($password, PASSWORD_DEFAULT), (int)$all_user_info['PID']]);
+        }
+    } else {
+        password_verify($password, '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG');
+    }
+    if ($valid) {
+        session_regenerate_id(true);
         $_SESSION['pid'] = $all_user_info['PID'];
         $_SESSION['fname'] = $all_user_info['Fname'];
         $_SESSION['minit'] = $all_user_info['Minit'];
@@ -22,11 +34,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $_SESSION['email'] = $all_user_info['Email'];
         $_SESSION['p_type'] = $all_user_info['P_TYPE'];
         $_SESSION['username'] = $all_user_info['Uname'];
-        $_SESSION['password'] = $all_user_info['P_Password'];
         $_SESSION['jdate'] = $all_user_info['Jdate'];
+        $conn->close();
         header('Location: profile.php');
+        exit;
     }
 }
+$conn->close();
 ?>
 
 <!DOCTYPE HTML>
@@ -57,10 +71,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         </li>
                         <li><a href="profile.php">
                                 <?php
-                                if ($_SESSION['username'] == '')
+                                if (empty($_SESSION['username']))
                                     echo "Profile";
                                 else
-                                    echo "Hi, " . $_SESSION['username'] . "!";
+                                    echo "Hi, " . h($_SESSION['username']) . "!";
                                 ?>
                             </a></li>
                         <li class="break"><a href="inquiry.php">Inquiries</a></li>
@@ -82,7 +96,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                 <input name="username" placeholder="username" type="text" maxlength="12" minlength="1"/>
                             </div>
                             <div class="col-12" style="text-align:center; width:50%; ">
-                                <input name="password" placeholder="password" type="text" maxlength="12" minlength="1"/>
+                                <input name="password" placeholder="password" type="password" maxlength="72" minlength="1"/>
                             </div>
                             <div class="col-12">
                                 <ul class="actions" style="text-align:center;">

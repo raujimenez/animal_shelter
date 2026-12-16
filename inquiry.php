@@ -1,21 +1,23 @@
 <?php
 session_start();
-if ($_SESSION['p_type'] != 'u' && $_SESSION['p_type'] != 'a')
-    header('Location: login.php');
+if (($_SESSION['p_type'] ?? '') != 'u' && ($_SESSION['p_type'] ?? '') != 'a')
+    { header('Location: login.php'); exit; }
 
-if ($_SESSION['p_type'] != 'u')
-    header('Location: inquiry_admin.php');
+if (($_SESSION['p_type'] ?? '') != 'u')
+    { header('Location: inquiry_admin.php'); exit; }
 include("src/initialization.php");
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $aid = $_POST['aid'];
-    $sql = "SELECT * from animal where AID='$aid'";
+    $aid = (int)($_POST['aid'] ?? 0);
+    $sql = "SELECT * from ANIMAL where AID=?"; $sql_params = [$aid];
     $conn = OpenCon();
-    $result = $conn->query($sql);
-    if ($result->num_rows != 1) { } else {
+    $result = db_query($conn, $sql, $sql_params);
+    if ($result && $result->num_rows == 1) {
         $_SESSION['inquiry_aid'] = $result->fetch_assoc();
-        $row = $result->fetch_assoc();
+        $conn->close();
         header('Location: inquiry_animal_form.php');
+        exit;
     }
+    $conn->close();
 }
 
 ?>
@@ -48,10 +50,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         </li>
                         <li><a href="profile.php">
                                 <?php
-                                if ($_SESSION['username'] == '')
+                                if (empty($_SESSION['username']))
                                     echo "Profile";
                                 else
-                                    echo "Hi, " . $_SESSION['username'] . "!";
+                                    echo "Hi, " . h($_SESSION['username']) . "!";
                                 ?>
                             </a></li>
                         <li class="break"><a href="inquiry.php">Inquiries</a></li>
@@ -99,23 +101,23 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                     </tr>
                                     <?php
                                     $conn = OpenCon();
-                                    $u_pid = $_SESSION['pid'];
-                                    $get_donation_sql = "SELECT * FROM inquiry where U_PID='$u_pid';";
-                                    $donation_aid_arr = $conn->query($get_donation_sql);
-                                    while ($donation_aid = $donation_aid_arr->fetch_assoc()) {
+                                    $u_pid = (int)$_SESSION['pid'];
+                                    $get_donation_sql = "SELECT * FROM INQUIRY where U_PID=?;"; $get_donation_sql_params = [$u_pid];
+                                    $donation_aid_arr = db_query($conn, $get_donation_sql, $get_donation_sql_params);
+                                    while ($donation_aid_arr && ($donation_aid = $donation_aid_arr->fetch_assoc())) {
                                         echo "<tr style=\"text-align:center;\">";
-                                        $aid = $donation_aid['AID'];
-                                        $result_aid = $conn->query("SELECT * from animal where AID='$aid';");
-                                        $result_a = $result_aid->fetch_assoc();
-                                        echo "<td>" . $result_a['Name'] . "</td>";
-                                        echo "<td>" . $donation_aid['u_q'] . "</td>";
+                                        $aid = (int)$donation_aid['AID'];
+                                        $result_aid = db_query($conn, "SELECT * from ANIMAL where AID=?;", [$aid]);
+                                        $result_a = $result_aid ? $result_aid->fetch_assoc() : null;
+                                        echo "<td>" . h($result_a['Name'] ?? '') . "</td>";
+                                        echo "<td>" . h($donation_aid['u_q']) . "</td>";
                                         if($donation_aid['A_PID'] != NULL)
                                         {
-                                            $a_pid = $donation_aid['A_PID'];
+                                            $a_pid = (int)$donation_aid['A_PID'];
                                             $a_date = $donation_aid['a_date'];
-                                            $result_response = $conn->query("SELECT * from answers where admin_id='$a_pid' and a_date='$a_date';");
-                                            $result_r = $result_response->fetch_assoc();
-                                            echo "<td>" . $result_r['a_ans'] . "</td>";
+                                            $result_response = db_query($conn, "SELECT * from ANSWERS where admin_id=? and a_date=?;", [$a_pid, $a_date]);
+                                            $result_r = $result_response ? $result_response->fetch_assoc() : null;
+                                            echo "<td>" . h($result_r['a_ans'] ?? '') . "</td>";
                                         }
                                         else
                                         {                                   

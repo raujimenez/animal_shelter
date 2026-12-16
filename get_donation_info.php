@@ -1,17 +1,17 @@
 <?php
 session_start();
-if ($_SESSION['p_type'] != 'a')
-    header('Location: profile.php');
+if (($_SESSION['p_type'] ?? '') != 'a')
+    { header('Location: profile.php'); exit; }
 include("src/initialization.php");
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $b_date = date("Y-m-d H:i:s", strtotime($_POST["date"]));
+    $b_date = date("Y-m-d H:i:s", strtotime($_POST["date"] ?? 'now'));
     $temp_date = new DateTime($b_date);
-    $temp_date->format("Y-m-d H:i:s");
     $temp_date->modify('+1 day');
-    $e_date = date("Y-m-d H:i:s", strtotime($temp_date->format("Y-m-d H:i:s")));
+    $e_date = $temp_date->format("Y-m-d H:i:s");
     $_SESSION['b_date'] = $b_date;
     $_SESSION['e_date'] = $e_date;
     header('Location: donation_info.php');
+    exit;
 }
 
 ?>
@@ -44,10 +44,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         </li>
                         <li><a href="profile.php">
                                 <?php
-                                if ($_SESSION['username'] == '')
+                                if (empty($_SESSION['username']))
                                     echo "Profile";
                                 else
-                                    echo "Hi, " . $_SESSION['username'] . "!";
+                                    echo "Hi, " . h($_SESSION['username']) . "!";
                                 ?>
                             </a></li>
                         <li class="break"><a href="inquiry.php">Inquiries</a></li>

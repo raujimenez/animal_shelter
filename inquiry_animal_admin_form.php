@@ -1,24 +1,29 @@
 <?php
 session_start();
-if ($_SESSION['p_type'] != 'u' && $_SESSION['p_type'] != 'a')
-    header('Location: login.php');
-if ($_SESSION['p_type'] != 'a')
-    header('Location: inquiry_admin.php');
+if (($_SESSION['p_type'] ?? '') != 'u' && ($_SESSION['p_type'] ?? '') != 'a')
+    { header('Location: login.php'); exit; }
+if (($_SESSION['p_type'] ?? '') != 'a')
+    { header('Location: profile.php'); exit; }
+if (empty($_SESSION['inquiry_admin_aid']))
+    { header('Location: inquiry_admin.php'); exit; }
 include("src/initialization.php");
 $current_animal = $_SESSION['inquiry_admin_aid'];
-$curr_aid = $current_animal['AID'];
-$pid = $_SESSION['pid'];
+$curr_aid = (int)$current_animal['AID'];
+$pid = (int)$_SESSION['pid'];
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $inquiry_id = $_POST['inquiry_id'];
-    if (!empty($inquiry_id)) {
-            $sql = "SELECT * from inquiry where Inquiry_id='$inquiry_id' and AID='$curr_aid';";
+    $inquiry_id = (int)($_POST['inquiry_id'] ?? 0);
+    if ($inquiry_id > 0) {
+            $sql = "SELECT * from INQUIRY where Inquiry_id=? and AID=?;"; $sql_params = [$inquiry_id, $curr_aid];
             $conn = OpenCon();
-            $result = $conn->query($sql);
-            if ($result->num_rows != 1) { } else {
+            $result = db_query($conn, $sql, $sql_params);
+            if ($result && $result->num_rows == 1) {
                     $_SESSION['inquiry_answer'] = $result->fetch_assoc();
+                    $conn->close();
                     header('Location: admin_answer.php');
+                    exit;
                 }
+            $conn->close();
         }
 }
 ?>
@@ -51,10 +56,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         </li>
                         <li><a href="profile.php">
                                 <?php
-                                if ($_SESSION['username'] == '')
+                                if (empty($_SESSION['username']))
                                     echo "Profile";
                                 else
-                                    echo "Hi, " . $_SESSION['username'] . "!";
+                                    echo "Hi, " . h($_SESSION['username']) . "!";
                                 ?>
                             </a></li>
                         <li class="break"><a href="inquiry.php">Inquiries</a></li>
@@ -71,7 +76,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <section class="col-6 col-12-narrower">
                     <div style="text-align:center;margin-left:auto;margin-right:auto;">
                         <h3>
-                            Here are the inquiries for <?php echo $current_animal['Name']; ?>
+                            Here are the inquiries for <?php echo h($current_animal['Name']); ?>
                             <h3>
                     </div>
                 </section>
@@ -95,19 +100,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                 </tr>
                                 <?php
                                 $conn = OpenCon();
-                                $get_donation_sql = "SELECT * FROM inquiry where AID='$curr_aid' and A_PID IS NULL;";
-                                $donation_aid_arr = $conn->query($get_donation_sql);
-                                while ($donation_aid = $donation_aid_arr->fetch_assoc()) {
+                                $get_donation_sql = "SELECT * FROM INQUIRY where AID=? and A_PID IS NULL;"; $get_donation_sql_params = [$curr_aid];
+                                $donation_aid_arr = db_query($conn, $get_donation_sql, $get_donation_sql_params);
+                                while ($donation_aid_arr && ($donation_aid = $donation_aid_arr->fetch_assoc())) {
                                     echo "<tr style=\"text-align:center;\">";
-                                    echo "<td>" . $donation_aid['Inquiry_id'] . "</td>";
-                                    echo "<td>" . $donation_aid['u_q'] . "</td>";
-                                    echo "<td>" . $donation_aid['U_PID'] . "</td>";
-                                    echo "<td>" . $donation_aid['A_PID'] . "</td>";
-                                    echo "<td>" . $donation_aid['AID'] . "</td>";
-                                    echo "<td>" . $donation_aid['u_date'] . "</td>";
-                                    echo "<td>" . $donation_aid['a_date'] . "</td>";
+                                    echo "<td>" . h($donation_aid['Inquiry_id']) . "</td>";
+                                    echo "<td>" . h($donation_aid['u_q']) . "</td>";
+                                    echo "<td>" . h($donation_aid['U_PID']) . "</td>";
+                                    echo "<td>" . h($donation_aid['A_PID']) . "</td>";
+                                    echo "<td>" . h($donation_aid['AID']) . "</td>";
+                                    echo "<td>" . h($donation_aid['u_date']) . "</td>";
+                                    echo "<td>" . h($donation_aid['a_date']) . "</td>";
 
-                                    echo "</td></tr>";
+                                    echo "</tr>";
                                 }
                                 $conn->close();
                                 ?>

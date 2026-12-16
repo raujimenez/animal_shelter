@@ -1,60 +1,65 @@
 <?php
 session_start();
+if (($_SESSION['p_type'] ?? '') != 'a')
+    { header('Location: profile.php'); exit; }
+if (empty($_SESSION['a_type']) || empty($_SESSION['NEW_AID']))
+    { header('Location: add.php'); exit; }
 $a_type = $_SESSION['a_type'];
-$aid = $_SESSION['NEW_AID'];
-if ($_SESSION['p_type'] != 'a')
-    header('Location: profile.php');
+$aid = (int)$_SESSION['NEW_AID'];
 
 include("src/initialization.php");
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $sql = ";";
+    $sql = "";
+    $params = [];
     switch ($a_type) {
         case 'D':
-            $can_reproduce = $_POST['att1'];
-            $sql = "INSERT INTO dog (AID, canReproduce) VALUES ($aid, $can_reproduce);";
+            $can_reproduce = (int)($_POST['att1'] ?? 0);
+            $sql = "INSERT INTO DOG (AID, canReproduce) VALUES (?, ?);"; $params = [$aid, $can_reproduce];
             break;
         case 'C':
-            $is_declaw = $_POST['att1'];
-            $can_reproduce = $_POST['att2'];
-            $sql = "INSERT INTO cat (AID, isDeclaw, canReproduce) VALUES ($aid, $is_declaw, $can_reproduce);";
+            $is_declaw = (int)($_POST['att1'] ?? 0);
+            $can_reproduce = (int)($_POST['att2'] ?? 0);
+            $sql = "INSERT INTO CAT (AID, isDeclaw, canReproduce) VALUES (?, ?, ?);"; $params = [$aid, $is_declaw, $can_reproduce];
             break;
         case 'H':
-            $is_ride = $_POST['att1'];
-            $speed = $_POST['att2'];
-            $sql = "INSERT INTO horse (AID, isRide, Speed) VALUES ($aid, $is_ride, $speed);";            
+            $is_ride = (int)($_POST['att1'] ?? 0);
+            $speed = (int)($_POST['att2'] ?? 0);
+            $sql = "INSERT INTO HORSE (AID, isRide, Speed) VALUES (?, ?, ?);"; $params = [$aid, $is_ride, $speed];
             break;
         case 'I':
-            $is_poison = $_POST['att1'];
-            $has_wings = $_POST['att2'];
-            $sql = "INSERT INTO insect (AID, is_Poison, has_Wings) VALUES ($aid, $is_poison, $has_wings);";
+            $is_poison = (int)($_POST['att1'] ?? 0);
+            $has_wings = (int)($_POST['att2'] ?? 0);
+            $sql = "INSERT INTO INSECT (AID, is_Poison, has_Wings) VALUES (?, ?, ?);"; $params = [$aid, $is_poison, $has_wings];
             break;
         case 'F':
-            $w_type = $_POST['att1'];
-            $tanksize = $_POST['att2'];
-            $sql = "INSERT INTO fish (AID, w_type, Tanksize) VALUES ($aid, $w_type, $tanksize);";
+            $w_type = $_POST['att1'] ?? 'F';
+            $tanksize = (int)($_POST['att2'] ?? 0);
+            $sql = "INSERT INTO FISH (AID, w_type, Tanksize) VALUES (?, ?, ?);"; $params = [$aid, $w_type, $tanksize];
             break;
         case 'S':
-            $is_poison = $_POST['att1'];
-            $length = $_POST['att2'];
-            $sql = "INSERT INTO snake (AID, is_Poison, s_Length) VALUES ($aid, $is_poison, $length);";
+            $is_poison = (int)($_POST['att1'] ?? 0);
+            $length = (float)($_POST['att2'] ?? 0);
+            $sql = "INSERT INTO SNAKE (AID, is_Poison, s_Length) VALUES (?, ?, ?);"; $params = [$aid, $is_poison, $length];
             break;
         case 'B':
-            $is_noisy = $_POST['att1'];
-            $w_span = $_POST['att2'];
-            $sql = "INSERT INTO bird (AID, isNoisy, w_span) VALUES ($aid, $is_noisy, $w_span);";
+            $is_noisy = (int)($_POST['att1'] ?? 0);
+            $w_span = (float)($_POST['att2'] ?? 0);
+            $sql = "INSERT INTO BIRD (AID, isNoisy, w_span) VALUES (?, ?, ?);"; $params = [$aid, $is_noisy, $w_span];
             break;
     }
     $conn = OpenCon();
-    if($conn->query($sql) == true)
+    if($sql !== "" && db_query($conn, $sql, $params) === true)
     {
         $conn->close();
         header('Location: profile.php');
+        exit;
     }
     else
     {
         $conn->close();
         header('Location: index.php');
+        exit;
     }
 }
 
@@ -88,10 +93,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         </li>
                         <li><a href="profile.php">
                                 <?php
-                                if ($_SESSION['username'] == '')
+                                if (empty($_SESSION['username']))
                                     echo "Profile";
                                 else
-                                    echo "Hi, " . $_SESSION['username'] . "!";
+                                    echo "Hi, " . h($_SESSION['username']) . "!";
                                 ?>
                             </a></li>
                         <li class="break"><a href="inquiry.php">Inquiries</a></li>

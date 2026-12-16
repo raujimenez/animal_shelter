@@ -7,7 +7,7 @@ CREATE TABLE PROFILE (
 	Minit CHAR,
 	Jdate DateTime NOT NULL,
 	P_TYPE CHAR NOT NULL,
-	P_Password varchar(12) NOT NULL,
+	P_Password varchar(255) NOT NULL,
 	Uname varchar(12) NOT NULL UNIQUE,
 	Ssn varchar(9),
 	UNIQUE(PID),

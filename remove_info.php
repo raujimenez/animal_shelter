@@ -1,47 +1,51 @@
 <?php
 session_start();
-if ($_SESSION['p_type'] != 'a')
-    header('Location: profile.php');
+if (($_SESSION['p_type'] ?? '') != 'a')
+    { header('Location: profile.php'); exit; }
+if (empty($_SESSION['remove_aid']))
+    { header('Location: remove.php'); exit; }
 include("src/initialization.php");
 $conn = OpenCon();
 $current_animal = $_SESSION['remove_aid'];
 $a_type = $current_animal['A_TYPE'];
-$curr_aid = $current_animal['AID'];
-$new_row;
+$curr_aid = (int)$current_animal['AID'];
+$new_row = null;
 switch ($a_type) {
     case 'D':
-        $new_row = $conn->query("SELECT * FROM dog where AID='$curr_aid'");
+        $new_row = db_query($conn, "SELECT * FROM DOG where AID=?", [$curr_aid]);
         break;
     case 'C':
-        $new_row = $conn->query("SELECT * FROM cat where AID='$curr_aid'");
+        $new_row = db_query($conn, "SELECT * FROM CAT where AID=?", [$curr_aid]);
         break;
     case 'H':
-        $new_row = $conn->query("SELECT * FROM horse where AID='$curr_aid'");
+        $new_row = db_query($conn, "SELECT * FROM HORSE where AID=?", [$curr_aid]);
         break;
     case 'I':
-        $new_row = $conn->query("SELECT * FROM insect where AID='$curr_aid'");
+        $new_row = db_query($conn, "SELECT * FROM INSECT where AID=?", [$curr_aid]);
         break;
     case 'F':
-        $new_row = $conn->query("SELECT * FROM fish where AID='$curr_aid'");
+        $new_row = db_query($conn, "SELECT * FROM FISH where AID=?", [$curr_aid]);
         break;
     case 'S':
-        $new_row = $conn->query("SELECT * FROM snake where AID='$curr_aid'");
+        $new_row = db_query($conn, "SELECT * FROM SNAKE where AID=?", [$curr_aid]);
         break;
     case 'B':
-        $new_row = $conn->query("SELECT * FROM bird where AID='$curr_aid'");
+        $new_row = db_query($conn, "SELECT * FROM BIRD where AID=?", [$curr_aid]);
         break;
 }
-$extra_info = $new_row->fetch_assoc();
+$extra_info = ($new_row ? $new_row->fetch_assoc() : null) ?: [];
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $aid = $current_animal['AID'];
-    $curr_pid = $_SESSION['pid'];
-    $update_sql = "UPDATE animal SET Available=0, Removed_by=$curr_pid WHERE AID='$curr_aid'";
-    if($conn->query($update_sql) == true)
+    $curr_pid = (int)$_SESSION['pid'];
+    $update_sql = "UPDATE ANIMAL SET Available=0, Removed_by=? WHERE AID=?"; $update_sql_params = [$curr_pid, $curr_aid];
+    if(db_query($conn, $update_sql, $update_sql_params) === true)
     {
+        $conn->close();
         header('Location: profile.php');
+        exit;
     }
 
 }
+$conn->close();
 ?>
 
 <!DOCTYPE HTML>
@@ -72,10 +76,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         </li>
                         <li><a href="profile.php">
                                 <?php
-                                if ($_SESSION['username'] == '')
+                                if (empty($_SESSION['username']))
                                     echo "Profile";
                                 else
-                                    echo "Hi, " . $_SESSION['username'] . "!";
+                                    echo "Hi, " . h($_SESSION['username']) . "!";
                                 ?>
                             </a></li>
                         <li class="break"><a href="inquiry.php">Inquiries</a></li>
@@ -96,12 +100,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                             <?php
                             echo '<table style="border:1px solid black; width:50%; text-align:center; margin-left:auto;margin-right:auto;">';
                             echo '<tr><th colspan="2">Information about ';
-                            echo $current_animal['Name'];
+                            echo h($current_animal['Name']);
                             echo '</th></tr>';
                             echo '<tr><td>Name</td>';
-                            echo '<td>' . $current_animal['Name'] . '</td>';
+                            echo '<td>' . h($current_animal['Name']) . '</td>';
                             echo '<tr><td>Animal ID</td>';
-                            echo '<td>' . $current_animal['AID'] . '</td>';
+                            echo '<td>' . h($current_animal['AID']) . '</td>';
                             echo '<tr><td>Sex</td>';
                             if ($current_animal['Sex'] == 'M')
                                 echo '<td>' . 'Male' . '</td>';
@@ -109,9 +113,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                 echo '<td>' . 'Female' . '</td>';
 
                             echo '<tr><td>Color</td>';
-                            echo '<td>' . $current_animal['Color'] . '</td>';
+                            echo '<td>' . h($current_animal['Color']) . '</td>';
                             echo '<tr><td>Diet</td>';
-                            echo '<td>' . $current_animal['Diet'] . '</td>';
+                            echo '<td>' . h($current_animal['Diet']) . '</td>';
                             echo '<tr><td>Available</td>';
                             if ($current_animal['Available'] == 1)
                                 echo '<td>' . 'Available' . '</td>';
@@ -119,19 +123,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                 echo '<td>' . 'Not Available' . '</td>';
 
                             echo '<tr><td>Weight</td>';
-                            echo '<td>' . $current_animal['Weight'];
+                            echo '<td>' . h($current_animal['Weight']);
                             if ($current_animal['A_TYPE'] == 'I')
                                 echo ' oz</td>';
                             else
                                 echo ' lbs </td>';
                             echo '<tr><td>Height</td>';
-                            echo '<td>' . $current_animal['Height'];
+                            echo '<td>' . h($current_animal['Height']);
                             if ($current_animal['A_TYPE'] == 'I')
                                 echo ' in</td>';
                             else
                                 echo ' ft </td>';
                             echo '<tr><td>Birthday</td>';
-                            echo '<td>' . $current_animal['DoB'] . '</td>';
+                            echo '<td>' . h($current_animal['DoB']) . '</td>';
 
                             echo '<tr><td>Kid Friendly</td>';
                             if ($current_animal['is_kid_friendly'] == 1)
@@ -144,11 +148,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                             else
                                 echo '<td>No</td>';
                             echo '<tr><td>Description</td>';
-                            echo '<td>' . $current_animal['Description'] . '</td>';
+                            echo '<td>' . h($current_animal['Description']) . '</td>';
                             echo '<tr><td>Recieved on</td>';
-                            echo '<td>' . $current_animal['A_date'] . '</td>';
+                            echo '<td>' . h($current_animal['A_date']) . '</td>';
                             echo '<tr><td>Breed</td>';
-                            echo '<td>' . $current_animal['Breed'] . '</td>';
+                            echo '<td>' . h($current_animal['Breed']) . '</td>';
                             switch ($a_type) {
                                 case 'D':
                                     echo '<tr><td>Can Reproduce</td>';
@@ -176,7 +180,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                     else
                                         echo '<td>No</td>';
                                     echo '<tr><td>Speed</td>';
-                                    echo '<td>' . $extra_info['Speed'] . ' mph </td>';
+                                    echo '<td>' . h($extra_info['Speed']) . ' mph </td>';
                                     break;
                                 case 'I':
                                     echo '<tr><td>Poisoinous</td>';
@@ -197,7 +201,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                     else
                                         echo '<td>Freshwater</td>';
                                     echo '<tr><td>Tank Size</td>';
-                                    echo '<td>' . $extra_info['Tanksize'] . ' L </td>';
+                                    echo '<td>' . h($extra_info['Tanksize']) . ' L </td>';
                                     break;
                                 case 'S':
                                     echo '<tr><td>Poisoinous</td>';
@@ -206,7 +210,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                     else
                                         echo '<td>No</td>';
                                     echo '<tr><td>Length</td>';
-                                    echo '<td>' . $extra_info['s_Length'] . ' ft </td>';
+                                    echo '<td>' . h($extra_info['s_Length']) . ' ft </td>';
                                     break;
                                 case 'B':
                                     echo '<tr><td>Noisy</td>';
@@ -215,7 +219,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                     else
                                         echo '<td>No</td>';
                                     echo '<tr><td>Wing Span</td>';
-                                    echo '<td>' . $extra_info['w_span'] . ' in </td>';
+                                    echo '<td>' . h($extra_info['w_span']) . ' in </td>';
                                     break;
                             }
 

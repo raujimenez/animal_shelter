@@ -1,23 +1,27 @@
 <?php
 session_start();
-if ($_SESSION['p_type'] != 'u' && $_SESSION['p_type'] != 'a')
-    header('Location: login.php');
-if ($_SESSION['p_type'] != 'a')
-    header('Location: inquiry_admin.php');
+if (($_SESSION['p_type'] ?? '') != 'u' && ($_SESSION['p_type'] ?? '') != 'a')
+    { header('Location: login.php'); exit; }
+if (($_SESSION['p_type'] ?? '') != 'a')
+    { header('Location: profile.php'); exit; }
+if (empty($_SESSION['inquiry_answer']))
+    { header('Location: inquiry_admin.php'); exit; }
 include("src/initialization.php");
 $conn = OpenCon();
 $inquiry_row = $_SESSION['inquiry_answer'];
-$aid = $inquiry_row['AID'];
-$user_pid = $inquiry_row['U_PID'];
-$pid = $_SESSION['pid'];
+$aid = (int)$inquiry_row['AID'];
+$user_pid = (int)$inquiry_row['U_PID'];
+$pid = (int)$_SESSION['pid'];
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $answer = $_POST['a_ans'];
-    $i_id = $inquiry_row['Inquiry_id'];
+    $answer = $_POST['a_ans'] ?? '';
+    $i_id = (int)$inquiry_row['Inquiry_id'];
     $added_date = date("Y-m-d H:i:s");
-    if (!empty($answer)) {
-            $conn->query("INSERT INTO answers VALUES ('$pid','$added_date', '$answer');");
-            $conn->query("UPDATE inquiry SET A_PID='$pid', a_date='$added_date' WHERE Inquiry_id='$i_id';");
+    if ($answer !== '') {
+            db_query($conn, "INSERT INTO ANSWERS VALUES (?, ?, ?);", [$pid, $added_date, $answer]);
+            db_query($conn, "UPDATE INQUIRY SET A_PID=?, a_date=? WHERE Inquiry_id=?;", [$pid, $added_date, $i_id]);
+            $conn->close();
             header('Location: profile.php');
+            exit;
         }
 }
 
@@ -51,10 +55,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         </li>
                         <li><a href="profile.php">
                                 <?php
-                                if ($_SESSION['username'] == '')
+                                if (empty($_SESSION['username']))
                                     echo "Profile";
                                 else
-                                    echo "Hi, " . $_SESSION['username'] . "!";
+                                    echo "Hi, " . h($_SESSION['username']) . "!";
                                 ?>
                             </a></li>
                         <li class="break"><a href="inquiry.php">Inquiries</a></li>
@@ -76,19 +80,20 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                             <div class="col-12" style="text-align:center; width:100%; ">
                                 <h3>
                                     <?php
-                                    $result_user = $conn->query("SELECT * from profile where PID='$user_pid';");
-                                    $result_u = $result_user->fetch_assoc();
-                                    echo $result_u['Uname'] . "'s" . " inquiry about ";
-                                    $result_animal = $conn->query("SELECT * from animal where AID='$aid';");
-                                    $result_a = $result_animal->fetch_assoc();
-                                    echo $result_a['Name'] . ": ";
+                                    $result_user = db_query($conn, "SELECT * from PROFILE where PID=?;", [$user_pid]);
+                                    $result_u = $result_user ? $result_user->fetch_assoc() : null;
+                                    echo h($result_u['Uname'] ?? '') . "'s" . " inquiry about ";
+                                    $result_animal = db_query($conn, "SELECT * from ANIMAL where AID=?;", [$aid]);
+                                    $result_a = $result_animal ? $result_animal->fetch_assoc() : null;
+                                    echo h($result_a['Name'] ?? '') . ": ";
+                                    $conn->close();
                                     ?>
                                 </h3>
                                 <p>
                                     "
                                     <?php
                                     $question = $inquiry_row['u_q'];
-                                    echo $question;
+                                    echo h($question);
                                     ?>
                                     "
                                 </p>

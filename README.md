@@ -2,10 +2,15 @@
 This project was created to showcase our knowledge databases to create an Animal Shelter System. \
 
 ## Connecting to a database
-  - Open the `SRC/` folder
-  - Edit the field in `initialization.php` to match your database credentials and database name.
+  - Database settings are read from the environment variables `DB_HOST`, `DB_USER`, `DB_PASS` and `DB_NAME`
+    (defaults: `localhost`, `root`, `root`, `animal`), plus optional `DB_PORT` and `DB_SOCKET`. Set them in your web server / PHP-FPM environment instead of editing code.
     - **NOTE:** If you are using phpmyadmin all you have to do is add a database that is called animal.
   - Start the server
+
+## Passwords
+Passwords are stored with `password_hash()` (the `P_Password` column is `varchar(255)`). `data/load.sql` ships with bcrypt hashes.
+If you have an existing database with plaintext passwords, run `ALTER TABLE PROFILE MODIFY P_Password varchar(255) NOT NULL;`.
+Legacy plaintext rows are upgraded to a hash automatically the first time that user logs in.
 
 ## Getting started
   - Open `index.php` and happy managing! 
@@ -25,4 +30,5 @@ Currently no admins can donate, like, adopt, or do anything to each animal. They
   - Delete animals from the database
   - View all transactions
   - Answer user Inquiries
+  - Grant admin privileges to existing users (`grant_admin.php`; regular users cannot self-promote to admin)
   
