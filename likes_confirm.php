@@ -1,25 +1,58 @@
 <?php
 session_start();
-if ($_SESSION['p_type'] != 'u')
+if (($_SESSION['p_type'] ?? '') != 'u')
     { header('Location: profile.php'); exit; }
+if (empty($_SESSION['like_aid']))
+    { header('Location: likes.php'); exit; }
 include("src/initialization.php");
 $conn = OpenCon();
 $current_animal = $_SESSION['like_aid'];
-$curr_aid = $current_animal['AID'];
+$a_type = $current_animal['A_TYPE'];
+$curr_aid = (int)$current_animal['AID'];
+$new_row = null;
+switch ($a_type) {
+    case 'D':
+        $new_row = db_query($conn, "SELECT * FROM DOG where AID=?", [$curr_aid]);
+        break;
+    case 'C':
+        $new_row = db_query($conn, "SELECT * FROM CAT where AID=?", [$curr_aid]);
+        break;
+    case 'H':
+        $new_row = db_query($conn, "SELECT * FROM HORSE where AID=?", [$curr_aid]);
+        break;
+    case 'I':
+        $new_row = db_query($conn, "SELECT * FROM INSECT where AID=?", [$curr_aid]);
+        break;
+    case 'F':
+        $new_row = db_query($conn, "SELECT * FROM FISH where AID=?", [$curr_aid]);
+        break;
+    case 'S':
+        $new_row = db_query($conn, "SELECT * FROM SNAKE where AID=?", [$curr_aid]);
+        break;
+    case 'B':
+        $new_row = db_query($conn, "SELECT * FROM BIRD where AID=?", [$curr_aid]);
+        break;
+}
+$extra_info = ($new_row ? $new_row->fetch_assoc() : null) ?: [];
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     if($current_animal['Available'] == 1){
-        $curr_pid = $_SESSION['pid'];
-        $aid = $current_animal['AID'];
-        if (db_query($conn, "INSERT INTO likes VALUES (?, ?);", [$aid, $curr_pid]) == true)
+        $curr_pid = (int)$_SESSION['pid'];
+        $aid = (int)$current_animal['AID'];
+        if (db_query($conn, "INSERT INTO LIKES VALUES (?, ?);", [$aid, $curr_pid]) === true)
         {
+            $conn->close();
             header('Location: profile.php');
+            exit;
         }
         else
         {
+            $conn->close();
             header('Location: likes.php');
+            exit;
         }
     }
 }
+$conn->close();
 ?>
 
 <!DOCTYPE HTML>
@@ -50,7 +83,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         </li>
                         <li><a href="profile.php">
                                 <?php
-                                if ($_SESSION['username'] == '')
+                                if (empty($_SESSION['username']))
                                     echo "Profile";
                                 else
                                     echo "Hi, " . h($_SESSION['username']) . "!";

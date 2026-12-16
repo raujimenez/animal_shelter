@@ -1,75 +1,72 @@
 <?php
 session_start();
-if($_SESSION['p_type'] != 'a')
+if(($_SESSION['p_type'] ?? '') != 'a')
     { header('Location: profile.php'); exit; }
+if(empty($_SESSION['curr_aid']))
+    { header('Location: update_pet.php'); exit; }
 include("src/initialization.php");
 $pet_info = $_SESSION['curr_aid'];
-$aid = $pet_info['AID'];
+$aid = (int)$pet_info['AID'];
 $a_type = $pet_info['A_TYPE'];
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $name = $_POST['name'];
-    $color = $_POST['color'];
-    $vac = $_POST['vac'];
-    $diet = $_POST['diet'];
-    $weight = $_POST['weight'];
-    $height = $_POST['height'];
-    $kid_friendly = $_POST['kid_friendly'];
-    $description = $_POST['description'];
+    $name = $_POST['name'] ?? '';
+    $color = $_POST['color'] ?? '';
+    $vac = (int)($_POST['vac'] ?? 0);
+    $diet = $_POST['diet'] ?? '';
+    $weight = (float)($_POST['weight'] ?? 0);
+    $height = (float)($_POST['height'] ?? 0);
+    $kid_friendly = (int)($_POST['kid_friendly'] ?? 0);
+    $avail = isset($_POST['avail']) ? (int)$_POST['avail'] : (int)$pet_info['Available'];
+    $description = $_POST['description'] ?? '';
     //standard statement
-    $sql = "UPDATE animal SET Name=?, Color=?, is_vac=?, Diet=?, Weight=?, Height=?, is_kid_friendly=?, Description=? WHERE AID=?;";
-    $params = [$name, $color, (int)$vac, $diet, $weight, $height, (int)$kid_friendly, $description, $aid];
+    $sql = "UPDATE ANIMAL SET Name=?, Color=?, is_vac=?, Diet=?, Weight=?, Height=?, is_kid_friendly=?, Available=?, Description=? WHERE AID=?;";
+    $params = [$name, $color, $vac, $diet, $weight, $height, $kid_friendly, $avail, $description, $aid];
     $group_params = [];
     $group_sql = "";
     switch ($a_type) {
         case 'D':
-            $can_reproduce = $_POST['att1'];
-            $group_sql = "UPDATE dog SET canReproduce=? WHERE AID=?;"; $group_params = [(int)$can_reproduce, $aid];
+            $can_reproduce = (int)($_POST['att1'] ?? 0);
+            $group_sql = "UPDATE DOG SET canReproduce=? WHERE AID=?;"; $group_params = [$can_reproduce, $aid];
             break;
         case 'C':
-            $is_declaw = $_POST['att1'];
-            $can_reproduce = $_POST['att2'];
-            $group_sql = "UPDATE cat SET isDeclaw=?, canReproduce=? WHERE AID=?;"; $group_params = [(int)$is_declaw, (int)$can_reproduce, $aid];
+            $is_declaw = (int)($_POST['att1'] ?? 0);
+            $can_reproduce = (int)($_POST['att2'] ?? 0);
+            $group_sql = "UPDATE CAT SET isDeclaw=?, canReproduce=? WHERE AID=?;"; $group_params = [$is_declaw, $can_reproduce, $aid];
             break;
         case 'H':
-            $is_ride = $_POST['att1'];
-            $speed = $_POST['att2'];
-            $group_sql = "UPDATE horse SET isRide=?, Speed=? WHERE AID=?;"; $group_params = [(int)$is_ride, $speed, $aid];
+            $is_ride = (int)($_POST['att1'] ?? 0);
+            $speed = (int)($_POST['att2'] ?? 0);
+            $group_sql = "UPDATE HORSE SET isRide=?, Speed=? WHERE AID=?;"; $group_params = [$is_ride, $speed, $aid];
             break;
         case 'I':
-            $is_poison = $_POST['att1'];
-            $has_wings = $_POST['att2'];
-            $group_sql = "UPDATE insect SET is_Poison=?, has_Wings=? WHERE AID=?;"; $group_params = [(int)$is_poison, (int)$has_wings, $aid];
+            $is_poison = (int)($_POST['att1'] ?? 0);
+            $has_wings = (int)($_POST['att2'] ?? 0);
+            $group_sql = "UPDATE INSECT SET is_Poison=?, has_Wings=? WHERE AID=?;"; $group_params = [$is_poison, $has_wings, $aid];
             break;
         case 'F':
-            $w_type = $_POST['att1'];
-            $tanksize = $_POST['att2'];
-            $group_sql = "UPDATE fish SET w_type=?, Tanksize=? WHERE AID=?;"; $group_params = [$w_type, $tanksize, $aid];
+            $w_type = $_POST['att1'] ?? 'F';
+            $tanksize = (int)($_POST['att2'] ?? 0);
+            $group_sql = "UPDATE FISH SET w_type=?, Tanksize=? WHERE AID=?;"; $group_params = [$w_type, $tanksize, $aid];
             break;
         case 'S':
-            $is_poison = $_POST['att1'];
-            $length = $_POST['att2'];
-            $group_sql = "UPDATE snake SET is_Poison=?, s_Length=? WHERE AID=?;"; $group_params = [(int)$is_poison, $length, $aid];
+            $is_poison = (int)($_POST['att1'] ?? 0);
+            $length = (float)($_POST['att2'] ?? 0);
+            $group_sql = "UPDATE SNAKE SET is_Poison=?, s_Length=? WHERE AID=?;"; $group_params = [$is_poison, $length, $aid];
             break;
         case 'B':
-            $is_noisy = $_POST['att1'];
-            $w_span = $_POST['att2'];
-            $group_sql = "UPDATE bird SET w_span=?, isNoisy=? WHERE AID=?;"; $group_params = [$w_span, (int)$is_noisy, $aid];
+            $is_noisy = (int)($_POST['att1'] ?? 0);
+            $w_span = (float)($_POST['att2'] ?? 0);
+            $group_sql = "UPDATE BIRD SET w_span=?, isNoisy=? WHERE AID=?;"; $group_params = [$w_span, $is_noisy, $aid];
             break;
     }
     $conn = OpenCon();
-    if (db_query($conn, $sql, $params) == true) {
-        if (db_query($conn, $group_sql, $group_params) == true) {
-            $conn->close();
-            header('Location: update_pet.php');
-        } else {
-            $conn->close();
-            header('Location: update_pet.php');
-        }
-    } else {
-        $conn->close();
-        header('Location: update_pet.php');
+    if (db_query($conn, $sql, $params) === true && $group_sql !== "") {
+        db_query($conn, $group_sql, $group_params);
     }
+    $conn->close();
+    header('Location: update_pet.php');
+    exit;
 }
 
 ?>
@@ -102,7 +99,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         </li>
                         <li><a href="profile.php">
                                 <?php
-                                if ($_SESSION['username'] == '')
+                                if (empty($_SESSION['username']))
                                     echo "Profile";
                                 else
                                     echo "Hi, " . h($_SESSION['username']) . "!";
@@ -169,152 +166,152 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
                             switch ($a_type) {
                                 case 'D':
-                                    $group_result = db_query($conn, "SELECT * FROM dog WHERE AID=?", [$aid]);
-                                    $group_row = $group_result->fetch_assoc();
+                                    $group_result = db_query($conn, "SELECT * FROM DOG WHERE AID=?", [$aid]);
+                                    $group_row = ($group_result ? $group_result->fetch_assoc() : null) ?: [];
                                     echo '                            <!-- Dog -->
                                     <div class="col-12" style="text-align:center; width:100%; ">
                                         <select name="att1">
                                             <option value="1" ';
-                                    if ($group_row['canReproduce'] == 1) echo 'selected';
+                                    if (($group_row['canReproduce'] ?? 0) == 1) echo 'selected';
                                     echo '>Can reproduce</option> <option value="0" ';
-                                    if ($group_row['canReproduce'] == 0)  echo 'selected';
+                                    if (($group_row['canReproduce'] ?? 0) == 0)  echo 'selected';
                                     echo '>Can not reproduce</option>
                                         </select>
                                     </div>
                                     <!-- Dog end -->';
                                     break;
                                 case 'C':
-                                    $group_result = db_query($conn, "SELECT * FROM cat WHERE AID=?;", [$aid]);
-                                    $group_row = $group_result->fetch_assoc();
+                                    $group_result = db_query($conn, "SELECT * FROM CAT WHERE AID=?;", [$aid]);
+                                    $group_row = ($group_result ? $group_result->fetch_assoc() : null) ?: [];
                                     echo '<!--Cat-->
                                     <div class="col-12" style="text-align:center; width:100%; ">
                                         <select name="att1">
                                             <option value="1" ';
-                                    if ($group_row['isDeclaw'] == 1) echo 'selected';
+                                    if (($group_row['isDeclaw'] ?? 0) == 1) echo 'selected';
                                     echo '>Declawed</option>
                                             <option value="0" ';
-                                    if ($group_row['isDeclaw'] == 0) echo 'selected';
+                                    if (($group_row['isDeclaw'] ?? 0) == 0) echo 'selected';
                                     echo '>Not Declawed</option>
                                         </select>
                                     </div>
                                     <div class="col-12" style="text-align:center; width:100%; ">
                                         <select name="att2">
                                             <option value="1" ';
-                                    if ($group_row['canReproduce'] == 1) echo 'selected';
+                                    if (($group_row['canReproduce'] ?? 0) == 1) echo 'selected';
                                     echo '>Can reproduce</option>
                                             <option value="0" ';
-                                    if ($group_row['canReproduce'] == 0) echo 'selected';
+                                    if (($group_row['canReproduce'] ?? 0) == 0) echo 'selected';
                                     echo '>Can not reproduce</option>
                                         </select>
                                     </div> ';
                                     break;
                                 case 'H':
-                                    $group_result = db_query($conn, "SELECT * FROM horse WHERE AID=?;", [$aid]);
-                                    $group_row = $group_result->fetch_assoc();
+                                    $group_result = db_query($conn, "SELECT * FROM HORSE WHERE AID=?;", [$aid]);
+                                    $group_row = ($group_result ? $group_result->fetch_assoc() : null) ?: [];
                                     echo '                            <!-- horse -->
                                     <div class="col-12" style="text-align:center; width:100%; ">
                                         <select name="att1">
                                             <option value="1" ';
-                                    if ($group_row['isRide'] == 1) echo 'selected';
+                                    if (($group_row['isRide'] ?? 0) == 1) echo 'selected';
                                     echo '>Can Ride</option>
                                             <option value="0" ';
-                                    if ($group_row['isRide'] == 0) echo 'selected';
+                                    if (($group_row['isRide'] ?? 0) == 0) echo 'selected';
                                     echo '>Can not Ride</option>
                                         </select>
                                     </div>
                                     <div class="col-12" style="text-align:center; width:40%; ">
                                         <input name="att2" placeholder="Speed" type="number" min="0" step="0.01" value="';
-                                    echo h($group_row['Speed']);
+                                    echo h($group_row['Speed'] ?? '');
                                     echo '" />
                                     </div>';
                                     break;
                                 case 'I':
-                                    $group_result = db_query($conn, "SELECT * FROM insect WHERE AID=?;", [$aid]);
-                                    $group_row = $group_result->fetch_assoc();
+                                    $group_result = db_query($conn, "SELECT * FROM INSECT WHERE AID=?;", [$aid]);
+                                    $group_row = ($group_result ? $group_result->fetch_assoc() : null) ?: [];
                                     echo '                            <!--INSECT-->
                                     <div class="col-12" style="text-align:center; width:100%; ">
                                         <select name="att1">
                                             <option value="1" ';
-                                    if ($group_row['is_Poison'] == 1) echo 'selected';
+                                    if (($group_row['is_Poison'] ?? 0) == 1) echo 'selected';
                                     echo '>Poisonous</option>
                                             <option value="0" ';
-                                    if ($group_row['is_Poison'] == 0) echo 'selected';
+                                    if (($group_row['is_Poison'] ?? 0) == 0) echo 'selected';
                                     echo '>Not Poisonous</option>
                                         </select>
                                     </div>
                                     <div class="col-12" style="text-align:center; width:100%; ">
                                         <select name="att2">
                                             <option value="1" ';
-                                    if ($group_row['has_Wings'] == 1) echo 'selected';
+                                    if (($group_row['has_Wings'] ?? 0) == 1) echo 'selected';
                                     echo '>Has Wings</option>
                                             <option value="0" ';
-                                    if ($group_row['has_Wings'] == 0) echo 'selected';
+                                    if (($group_row['has_Wings'] ?? 0) == 0) echo 'selected';
                                     echo '>No Wings</option>
                                         </select>
                                     </div>';
                                     break;
                                 case 'F':
-                                    $group_result = db_query($conn, "SELECT * FROM fish WHERE AID=?;", [$aid]);
-                                    $group_row = $group_result->fetch_assoc();
+                                    $group_result = db_query($conn, "SELECT * FROM FISH WHERE AID=?;", [$aid]);
+                                    $group_row = ($group_result ? $group_result->fetch_assoc() : null) ?: [];
                                     echo '<!--fish-->
                                     <div class="col-12" style="text-align:center; width:100%; ">
                                         <select name="att1">
                                             <option value="F" ';
-                                    if ($group_row['w_type'] == 'f' or $group_row['w_type'] == 'F')  echo 'selected';
+                                    if (($group_row['w_type'] ?? '') == 'f' or ($group_row['w_type'] ?? '') == 'F')  echo 'selected';
 
                                     echo '>Freshwater</option>
                                             <option value="S" ';
-                                    if ($group_row['w_type'] == 's' or $group_row['w_type'] == 'S')  echo 'selected';
+                                    if (($group_row['w_type'] ?? '') == 's' or ($group_row['w_type'] ?? '') == 'S')  echo 'selected';
                                     echo '>Saltwater</option>
                                         </select>
                                     </div>
                                     <div class="col-12" style="text-align:center; width:100%; ">
                                         <input name="att2" placeholder="Tank Size" type="number" min="0" step="0.01" value="';
-                                    echo h($group_row['Tanksize']);
+                                    echo h($group_row['Tanksize'] ?? '');
                                     echo '"/>
                                     </div>
                                     ';
                                     break;
                                 case 'S':
-                                    $group_result = db_query($conn, "SELECT * FROM snake WHERE AID=?;", [$aid]);
-                                    $group_row = $group_result->fetch_assoc();
+                                    $group_result = db_query($conn, "SELECT * FROM SNAKE WHERE AID=?;", [$aid]);
+                                    $group_row = ($group_result ? $group_result->fetch_assoc() : null) ?: [];
                                     echo '<!--Snake -->
                                     <div class="col-12" style="text-align:center; width:100%; ">
                                         <select name="att1">
                                             <option value="1" ';
-                                    if ($group_row['is_Poison'] == 1)  echo 'selected';
+                                    if (($group_row['is_Poison'] ?? 0) == 1)  echo 'selected';
                                     echo '>Poisonous</option>
                                             <option value="0" ';
-                                    if ($group_row['is_Poison'] == 0)  echo 'selected';
+                                    if (($group_row['is_Poison'] ?? 0) == 0)  echo 'selected';
                                     echo '>Not Poisonous</option>
                                         </select>
                                     </div>
                                     <div class="col-12" style="text-align:center; width:100%; ">
                                         <input name="att2" placeholder="Length" type="number" min="0" step="0.01" value="';
 
-                                    echo h($group_row['s_Length']);
+                                    echo h($group_row['s_Length'] ?? '');
 
                                     echo '" />
                                     </div>';
 
                                     break;
                                 case 'B':
-                                    $group_result = db_query($conn, "SELECT * FROM bird WHERE AID=?;", [$aid]);
-                                    $group_row = $group_result->fetch_assoc();
+                                    $group_result = db_query($conn, "SELECT * FROM BIRD WHERE AID=?;", [$aid]);
+                                    $group_row = ($group_result ? $group_result->fetch_assoc() : null) ?: [];
                                     echo '<!--bird-->
                                     <div class="col-12" style="text-align:center; width:100%; ">
                                         <select name="att1">
                                             <option value="1" ';
-                                    if ($group_row['isNoisy'] == 1)  echo 'selected';
+                                    if (($group_row['isNoisy'] ?? 0) == 1)  echo 'selected';
                                     echo '>Noisy</option>
                                             <option value="0" ';
-                                    if ($group_row['isNoisy'] == 0)  echo 'selected';
+                                    if (($group_row['isNoisy'] ?? 0) == 0)  echo 'selected';
                                     echo '>Not Noisy</option>
                                         </select>
                                     </div>
                                     <div class="col-12" style="text-align:center; width:100%; ">
                                         <input name="att2" placeholder="Wing span" type="number" min="0" step="0.01" value="';
-                                    echo h($group_row['w_span']);
+                                    echo h($group_row['w_span'] ?? '');
                                     echo '"/>
                                     </div>';
                                     break;
@@ -322,6 +319,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                     echo "Error";
                                     break;
                             }
+                            $conn->close();
                             ?>
 
                             <div class="col-12">

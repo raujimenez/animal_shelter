@@ -1,6 +1,6 @@
 <?php
 session_start();
-if($_SESSION['p_type'] != 'u' && $_SESSION['p_type'] != 'a')
+if(($_SESSION['p_type'] ?? '') != 'u' && ($_SESSION['p_type'] ?? '') != 'a')
     { header('Location: login.php'); exit; }
 include("src/initialization.php");
 $conn = OpenCon();
@@ -36,7 +36,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") { }
                         </li>
                         <li><a href="profile.php">
                                 <?php
-                                if ($_SESSION['username'] == '')
+                                if (empty($_SESSION['username']))
                                     echo "Profile";
                                 else
                                     echo "Hi, " . h($_SESSION['username']) . "!";
@@ -58,54 +58,54 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") { }
                     <form method="post" action="#">
                         <div class="row gtr-50" style="text-align:center;">
                             <?php
-                            $name = $_SESSION['f_name'];
-                            $vac = $_SESSION['f_vac'];
-                            $breed = $_SESSION['f_breed'];
-                            $color = $_SESSION['f_color'];
-                            $a_type = $_SESSION['f_a_type'];
-                            $sex = $_SESSION['f_sex'];
-                            $kid_friendly = $_SESSION['f_kid_friendly'];
-                            $conditional = false;
+                            $name = $_SESSION['f_name'] ?? '';
+                            $vac = $_SESSION['f_vac'] ?? '';
+                            $breed = $_SESSION['f_breed'] ?? '';
+                            $color = $_SESSION['f_color'] ?? '';
+                            $a_type = $_SESSION['f_a_type'] ?? '';
+                            $sex = $_SESSION['f_sex'] ?? '';
+                            $kid_friendly = $_SESSION['f_kid_friendly'] ?? '';
                             $where = [];
                             $params = [];
-                            if(!empty($name)) { $where[] = "Name=?"; $params[] = $name; }
-                            if(!empty($vac)) { $where[] = "is_vac=?"; $params[] = (int)$vac; }
-                            if(!empty($breed)) { $where[] = "Breed=?"; $params[] = $breed; }
-                            if(!empty($color)) { $where[] = "Color=?"; $params[] = $color; }
-                            if(!empty($a_type)) { $where[] = "A_TYPE=?"; $params[] = $a_type; }
-                            if(!empty($sex)) { $where[] = "Sex=?"; $params[] = $sex; }
-                            if(!empty($kid_friendly)) { $where[] = "is_kid_friendly=?"; $params[] = (int)$kid_friendly; }
-                            $sql = "SELECT * from animal" . (count($where) ? " WHERE " . implode(" and ", $where) : "") . ";";
+                            if($name !== '') { $where[] = "Name=?"; $params[] = $name; }
+                            if($vac !== '') { $where[] = "is_vac=?"; $params[] = (int)$vac; }
+                            if($breed !== '') { $where[] = "Breed=?"; $params[] = $breed; }
+                            if($color !== '') { $where[] = "Color=?"; $params[] = $color; }
+                            if($a_type !== '') { $where[] = "A_TYPE=?"; $params[] = $a_type; }
+                            if($sex !== '') { $where[] = "Sex=?"; $params[] = $sex; }
+                            if($kid_friendly !== '') { $where[] = "is_kid_friendly=?"; $params[] = (int)$kid_friendly; }
+                            $sql = "SELECT * from ANIMAL" . (count($where) ? " WHERE " . implode(" and ", $where) : "") . ";";
                             $current_animal_arr = db_query($conn, $sql, $params);
-                            if($current_animal_arr->num_rows == 0)
+                            if(!$current_animal_arr || $current_animal_arr->num_rows == 0)
                                 echo "<div style='text-align:center ;margin-left:auto;margin-right:auto;'>No animals found with that criteria </div>";
-                            while ($current_animal = $current_animal_arr->fetch_assoc()) {
+                            while ($current_animal_arr && ($current_animal = $current_animal_arr->fetch_assoc())) {
                                 $a_type_c = $current_animal['A_TYPE'];
-                                $curr_aid = $current_animal['AID'];
+                                $curr_aid = (int)$current_animal['AID'];
+                                $new_row = null;
                                 switch ($a_type_c) {
                                     case 'D':
-                                        $new_row = db_query($conn, "SELECT * FROM dog where AID=?", [$curr_aid]);
+                                        $new_row = db_query($conn, "SELECT * FROM DOG where AID=?", [$curr_aid]);
                                         break;
                                     case 'C':
-                                        $new_row = db_query($conn, "SELECT * FROM cat where AID=?", [$curr_aid]);
+                                        $new_row = db_query($conn, "SELECT * FROM CAT where AID=?", [$curr_aid]);
                                         break;
                                     case 'H':
-                                        $new_row = db_query($conn, "SELECT * FROM horse where AID=?", [$curr_aid]);
+                                        $new_row = db_query($conn, "SELECT * FROM HORSE where AID=?", [$curr_aid]);
                                         break;
                                     case 'I':
-                                        $new_row = db_query($conn, "SELECT * FROM insect where AID=?", [$curr_aid]);
+                                        $new_row = db_query($conn, "SELECT * FROM INSECT where AID=?", [$curr_aid]);
                                         break;
                                     case 'F':
-                                        $new_row = db_query($conn, "SELECT * FROM fish where AID=?", [$curr_aid]);
+                                        $new_row = db_query($conn, "SELECT * FROM FISH where AID=?", [$curr_aid]);
                                         break;
                                     case 'S':
-                                        $new_row = db_query($conn, "SELECT * FROM snake where AID=?", [$curr_aid]);
+                                        $new_row = db_query($conn, "SELECT * FROM SNAKE where AID=?", [$curr_aid]);
                                         break;
                                     case 'B':
-                                        $new_row = db_query($conn, "SELECT * FROM bird where AID=?", [$curr_aid]);
+                                        $new_row = db_query($conn, "SELECT * FROM BIRD where AID=?", [$curr_aid]);
                                         break;
                                 }
-                                $extra_info = $new_row->fetch_assoc();
+                                $extra_info = ($new_row ? $new_row->fetch_assoc() : null) ?: [];
                                 echo '<table style="border:1px solid black; width:50%; text-align:center; margin-left:auto;margin-right:auto;">';
                                 echo '<tr><th colspan="2">Information about ';
                                 echo h($current_animal['Name']);
@@ -235,14 +235,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") { }
 
                                 echo '</table>';
                             }
+                            $conn->close();
                             ?>
 
                             <div class="col-12">
                                 <ul class="actions" style="text-align:center;">
-                                    <?php
-                                    if ($current_animal['Available'] == 1)
-                                        echo '<li><input type="Submit" value="Adopt" /></li>';
-                                    ?>
                                     <li><a href="find.php" class="button">Restart Search</a></li>
                                 </ul>
                             </div>

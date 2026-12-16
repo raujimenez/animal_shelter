@@ -1,38 +1,41 @@
 <?php
 session_start();
 //only admins can access this page
-if ($_SESSION['p_type'] != 'a')
+if (($_SESSION['p_type'] ?? '') != 'a')
     { header('Location: profile.php'); exit; }
 
 include("src/initialization.php");
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $conn = OpenCon();
-    $admin_id = $_SESSION['pid'];
-    $name = $_POST["name"];
-    $a_type = $_POST["a_type"];
-    $sex = $_POST["sex"];
-    $color = $_POST["color"];
-    $diet = $_POST["diet"];
-    $is_available = $_POST["avail"];
-    $weight = $_POST["weight"];
-    $height = $_POST["height"];
-    $dob = date("Y-m-d H:i:s", strtotime($_POST["DOB"]));
-    $is_kid_friendly = $_POST["kid_friendly"];
-    $is_vac = $_POST["vac"];
-    $description = $_POST["description"];
+    $admin_id = (int)$_SESSION['pid'];
+    $name = $_POST["name"] ?? '';
+    $a_type = $_POST["a_type"] ?? '';
+    $sex = $_POST["sex"] ?? '';
+    $color = $_POST["color"] ?? '';
+    $diet = $_POST["diet"] ?? '';
+    $is_available = (int)($_POST["avail"] ?? 0);
+    $weight = (float)($_POST["weight"] ?? 0);
+    $height = (float)($_POST["height"] ?? 0);
+    $dob = date("Y-m-d H:i:s", strtotime($_POST["DOB"] ?? 'now'));
+    $is_kid_friendly = (int)($_POST["kid_friendly"] ?? 0);
+    $is_vac = (int)($_POST["vac"] ?? 0);
+    $description = $_POST["description"] ?? '';
     $added_date = date("Y-m-d H:i:s");
-    $breed = $_POST["breed"];
-    $sql = "INSERT INTO animal (Added_by, Name, A_TYPE, Sex, Color, Diet, Available, Weight, Height, DoB, is_kid_friendly, is_vac, Description, A_date, breed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);";
-    $params = [$admin_id, $name, $a_type, $sex, $color, $diet, (int)$is_available, $weight, $height, $dob, (int)$is_kid_friendly, (int)$is_vac, $description, $added_date, $breed];
-    if (db_query($conn, $sql, $params) == true) {
+    $breed = $_POST["breed"] ?? '';
+    $sql = "INSERT INTO ANIMAL (Added_by, Name, A_TYPE, Sex, Color, Diet, Available, Weight, Height, DoB, is_kid_friendly, is_vac, Description, A_date, Breed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);";
+    $params = [$admin_id, $name, $a_type, $sex, $color, $diet, $is_available, $weight, $height, $dob, $is_kid_friendly, $is_vac, $description, $added_date, $breed];
+    if (db_query($conn, $sql, $params) === true) {
         $_SESSION['a_type'] = $a_type;
         $_SESSION['NEW_AID'] = $conn->insert_id;
+        $conn->close();
         header('Location: insert_to_group.php');
-    }else{
+        exit;
+    } else {
+        $conn->close();
         //go back to profile if it fails
         header('Location: profile.php');
+        exit;
     }
-    $conn->close();    
 }
 
 ?>
@@ -65,7 +68,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         </li>
                         <li><a href="profile.php">
                                 <?php
-                                if ($_SESSION['username'] == '')
+                                if (empty($_SESSION['username']))
                                     echo "Profile";
                                 else
                                     echo "Hi, " . h($_SESSION['username']) . "!";

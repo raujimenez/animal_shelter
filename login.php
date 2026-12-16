@@ -7,8 +7,8 @@ if(!empty($_SESSION['username']))
 include("src/initialization.php");
 $conn = OpenCon();
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $username = $_POST['username'];
-    $password = $_POST['password'];
+    $username = $_POST['username'] ?? '';
+    $password = $_POST['password'] ?? '';
     $result = db_query($conn, "SELECT * FROM PROFILE WHERE Uname = ?;", [$username]);
     $all_user_info = $result ? $result->fetch_assoc() : null;
     $valid = false;
@@ -21,6 +21,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $valid = true;
             db_query($conn, "UPDATE PROFILE SET P_Password = ? WHERE PID = ?;", [password_hash($password, PASSWORD_DEFAULT), (int)$all_user_info['PID']]);
         }
+    } else {
+        password_verify($password, '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG');
     }
     if ($valid) {
         session_regenerate_id(true);
@@ -33,10 +35,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $_SESSION['p_type'] = $all_user_info['P_TYPE'];
         $_SESSION['username'] = $all_user_info['Uname'];
         $_SESSION['jdate'] = $all_user_info['Jdate'];
+        $conn->close();
         header('Location: profile.php');
         exit;
     }
 }
+$conn->close();
 ?>
 
 <!DOCTYPE HTML>
@@ -67,7 +71,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         </li>
                         <li><a href="profile.php">
                                 <?php
-                                if ($_SESSION['username'] == '')
+                                if (empty($_SESSION['username']))
                                     echo "Profile";
                                 else
                                     echo "Hi, " . h($_SESSION['username']) . "!";

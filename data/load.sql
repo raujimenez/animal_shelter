@@ -53,10 +53,10 @@ INSERT INTO PROFILE (Email, Phone, Fname, Lname, Minit, Jdate, P_type, P_Passwor
 ('shaffei@sbcglobal.net', '9475780909', 'Snezhana', 'Foster', 'B', '2019-04-14 07:24:05', 'a', '$2y$10$r7Me9cCNiqtMGF.sgmcawOq91yx8JLNXICRj/nOFXVPUAJqrX0iSi', 'Stylishco', '123121234');
 
 INSERT INTO ANIMAL (Added_by, A_date, Name,A_Type,Sex,Color,Diet,Available,Weight,Height,DoB,is_kid_friendly,is_vac,Description,Breed) VALUES 
-(45,'2018-09-22', 'Saul', 'S', 'M', 'Green', 'small mammals', 1, '34', '7.8', '2010-11-24',  0, 1, "Saul is a deadly snake", "Rattle"),
-(48,'2018-11-24', 'Kobe', 'S', 'M', 'Black', 'small mammals', 1, '3.5', '2.5', '2015-06-06', 0, 0, "Not the NBA player", "B. Mamba"),
-(49, '2019-04-20', 'Tamanna', 'F', 'F', 'Grey', 'other fish', 1, '120', '6', '2013-09-15', 0, 0, "Hammer Head shark that has 360 degree vision", "H. Shark"),
-(50, '2011-04-29','Angel', 'F', 'M', 'Grey/White', 'other fish', 1, '170', '6', '2012-12-11', 0, 0, "King of the sea", "G.W. Shark"),
+(45,'2018-09-22', 'Saul', 'S', 'M', 'Green', 'small mammals', 1, '34', '7.8', '2010-11-24',  0, 1, 'Saul is a deadly snake', 'Rattle'),
+(48,'2018-11-24', 'Kobe', 'S', 'M', 'Black', 'small mammals', 1, '3.5', '2.5', '2015-06-06', 0, 0, 'Not the NBA player', 'B. Mamba'),
+(49, '2019-04-20', 'Tamanna', 'F', 'F', 'Grey', 'other fish', 1, '120', '6', '2013-09-15', 0, 0, 'Hammer Head shark that has 360 degree vision', 'H. Shark'),
+(50, '2011-04-29','Angel', 'F', 'M', 'Grey/White', 'other fish', 1, '170', '6', '2012-12-11', 0, 0, 'King of the sea', 'G.W. Shark'),
 (45,'2015-09-22','Steven', 'I', 'M','Green','small insects',1,'.2','.2','2019-03-12', 1, 0, 'Steven the praymantis is looking for a home', 'Pray mantis'),
 (47,'2015-10-22','Charlotte', 'I','F','Black/Red', 'small insects',1, '.05','.5', '2018-12-03', 0, 0, 'Charlotte the black widow needs a home', 'B. Widow'),
 (49,'2017-09-21','Rex','D','M','Golden','Dry food', 1, '50.7', '1.5', '2012-07-01', 1, 1, 'friendly face', 'Pit Bull Terrier'),
@@ -74,41 +74,41 @@ INSERT INTO ANIMAL (Added_by, A_date, Name,A_Type,Sex,Color,Diet,Available,Weigh
 (49,'2017-09-12','Lucy','C','F','Gray/Blue/Silver','Dry Food',1,'8.4','.92','2014-02-16',1,1,'','Siamese/Tabby'),
 (45,'2017-01-21','Charlie','C','M','Black/White Tuxedo','Dry Food',1,'8.3','.91','2015-07-22',1,0,'','Short Hair');
 
-INSERT INTO snake VALUES
+INSERT INTO SNAKE VALUES
 (1, 1, '7.8'),
 (2, 1, '2.5');
 
-INSERT INTO fish VALUES
+INSERT INTO FISH VALUES
 (3, 's', '1000'),
 (4, 's', '1000');
 
-INSERT INTO insect VALUES
+INSERT INTO INSECT VALUES
 (5, 0, 0),
 (6, 1, 0);
 
-INSERT INTO dog VALUES
+INSERT INTO DOG VALUES
 (7, 0),
 (8, 1),
 (15, 0),
 (16, 1);
 
-INSERT INTO bird VALUES
+INSERT INTO BIRD VALUES
 (9,'13',1 ),
 (10, '17', 0);
 
-INSERT INTO cat VALUES
+INSERT INTO CAT VALUES
 (11, 1, 0),
 (12, 1, 0),
 (19, 0,0),
 (20, 1, 0);
 
-INSERT INTO horse VALUES
+INSERT INTO HORSE VALUES
 (13,1, '13'),
 (14, 1,'22'),
 (17, 1, '10'),
 (18, 1, '17');
 
-INSERT INTO donates_to (AID, PID, Amount, D_date) VALUES
+INSERT INTO DONATES_TO (AID, PID, Amount, D_date) VALUES
 (1, 20, 12.25,'2019-04-12'),
 (1, 19, 20.00, '2019-03-12'),
 (2, 18, 50.00, '2019-03-01'),
@@ -150,7 +150,7 @@ INSERT INTO donates_to (AID, PID, Amount, D_date) VALUES
 (20,20, 10.50,'2019-05-02'),
 (20,1, 11.35, '2019-02-10');
 
-INSERT INTO inquiry (U_PID, AID, u_date, u_q) VALUES
+INSERT INTO INQUIRY (U_PID, AID, u_date, u_q) VALUES
 (20, 20, '2019-02-10', 'Is this cat a rescue?'),
 (1, 1, '2019-04-20', 'Is this snake safe to keep with other snakes?'),
 (1, 17, '2019-03-12', 'What time do you guys open?'),
@@ -163,30 +163,30 @@ INSERT INTO inquiry (U_PID, AID, u_date, u_q) VALUES
 (20, 14, '2019-02-14', 'Will this make a good valentines gift?'),
 (20, 15, '2019-02-14', 'Will this make a good valentines gift?');
 
-INSERT INTO answers VALUES
-(45, "2019-04-27 03:13:28", "yes this cat is a rescue!"),
-(50, "2019-04-28 04:25:45", "Pets are not objects please treat them with respect"),
-(50, "2019-04-29 10:30:02", "He is the best boy!"),
-(45, "2019-04-28 04:25:45", "This shark was raised in a sanctuary, wild sharks are dangerous?"),
-(50, "2019-04-27 09:20:15", "You can take him anywhere he is a family member!");
+INSERT INTO ANSWERS VALUES
+(45, '2019-04-27 03:13:28', 'yes this cat is a rescue!'),
+(50, '2019-04-28 04:25:45', 'Pets are not objects please treat them with respect'),
+(50, '2019-04-29 10:30:02', 'He is the best boy!'),
+(45, '2019-04-28 04:25:45', 'This shark was raised in a sanctuary, wild sharks are dangerous?'),
+(50, '2019-04-27 09:20:15', 'You can take him anywhere he is a family member!');
 
-UPDATE inquiry 
-SET A_PID=45, a_date="2019-04-27 03:13:28"
+UPDATE INQUIRY 
+SET A_PID=45, a_date='2019-04-27 03:13:28'
 WHERE Inquiry_id=1;
-UPDATE inquiry 
-SET A_PID=50, a_date="2019-04-28 04:25:45"
+UPDATE INQUIRY 
+SET A_PID=50, a_date='2019-04-28 04:25:45'
 WHERE Inquiry_id=9;
-UPDATE inquiry 
-SET A_PID=50, a_date="2019-04-29 10:30:02"
+UPDATE INQUIRY 
+SET A_PID=50, a_date='2019-04-29 10:30:02'
 WHERE Inquiry_id=7;
-UPDATE inquiry 
-SET A_PID=45, a_date="2019-04-28 04:25:45"
+UPDATE INQUIRY 
+SET A_PID=45, a_date='2019-04-28 04:25:45'
 WHERE Inquiry_id=4;
-UPDATE inquiry 
-SET A_PID=50, a_date="2019-04-27 09:20:15"
+UPDATE INQUIRY 
+SET A_PID=50, a_date='2019-04-27 09:20:15'
 WHERE Inquiry_id=6;
 
-INSERT INTO likes VALUES
+INSERT INTO LIKES VALUES
 (1,1),
 (2,1),
 (1,2),

@@ -1,10 +1,9 @@
 <?php
 session_start();
-if($_SESSION['p_type'] != 'u' && $_SESSION['p_type'] != 'a')
+if(($_SESSION['p_type'] ?? '') != 'u' && ($_SESSION['p_type'] ?? '') != 'a')
     { header('Location: login.php'); exit; }
 include("src/initialization.php");
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $conditional = false;
     $name         = "";
     $vac          = "";
     $breed        = "";
@@ -14,59 +13,53 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $kid_friendly = "";
     $where = [];
     $params = [];
-    if(!empty($_POST['name']))
+    if(isset($_POST['name']) && $_POST['name'] !== '')
     {
         $name = $_POST['name'];
-        $_SESSION['f_name'] = $name;
         $where[] = "Name=?";
         $params[] = $name;
     }
-    if(!empty($_POST['vac']))
+    if(isset($_POST['vac']) && $_POST['vac'] !== '')
     {
         $vac = $_POST['vac'];
-        $_SESSION['f_vac'] = $vac;
         $where[] = "is_vac=?";
         $params[] = (int)$vac;
     }
-    if(!empty($_POST['breed']))
+    if(isset($_POST['breed']) && $_POST['breed'] !== '')
     {
         $breed = $_POST['breed'];
-        $_SESSION['f_breed'] = $breed;
         $where[] = "Breed=?";
         $params[] = $breed;
     }
-    if(!empty($_POST['color']))
+    if(isset($_POST['color']) && $_POST['color'] !== '')
     {
         $color = $_POST['color'];
-        $_SESSION['f_color'] = $color;
         $where[] = "Color=?";
         $params[] = $color;
     }
-    if(!empty($_POST['a_type']))
+    if(isset($_POST['a_type']) && $_POST['a_type'] !== '')
     {
         $a_type = $_POST['a_type'];
-        $_SESSION['f_a_type'] = $a_type;
         $where[] = "A_TYPE=?";
         $params[] = $a_type;
     }
-    if(!empty($_POST['sex']))
+    if(isset($_POST['sex']) && $_POST['sex'] !== '')
     {
         $sex = $_POST['sex'];
-        $_SESSION['f_sex'] = $sex;
         $where[] = "Sex=?";
         $params[] = $sex;
     }
-    if(!empty($_POST['kid_friendly']))
+    if(isset($_POST['kid_friendly']) && $_POST['kid_friendly'] !== '')
     {
         $kid_friendly = $_POST['kid_friendly'];
-        $_SESSION['f_kid_friendly'] = $kid_friendly;
         $where[] = "is_kid_friendly=?";
         $params[] = (int)$kid_friendly;
     }
-    $sql = "SELECT * from animal" . (count($where) ? " WHERE " . implode(" and ", $where) : "") . ";";
+    $sql = "SELECT * from ANIMAL" . (count($where) ? " WHERE " . implode(" and ", $where) : "") . ";";
     $conn = OpenCon();
     $result = db_query($conn, $sql, $params);
-    if ($result->num_rows < 0) { } else {
+    $conn->close();
+    if ($result !== false) {
         $_SESSION['f_name'] = $name;
         $_SESSION['f_vac'] = $vac;
         $_SESSION['f_breed'] = $breed;
@@ -75,6 +68,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $_SESSION['f_sex'] = $sex;
         $_SESSION['f_kid_friendly'] = $kid_friendly;
         header('Location: find_info.php');
+        exit;
     }
 }
 
@@ -108,7 +102,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         </li>
                         <li><a href="profile.php">
                                 <?php
-                                if ($_SESSION['username'] == '')
+                                if (empty($_SESSION['username']))
                                     echo "Profile";
                                 else
                                     echo "Hi, " . h($_SESSION['username']) . "!";

@@ -1,47 +1,51 @@
 <?php
 session_start();
-if ($_SESSION['p_type'] != 'a')
+if (($_SESSION['p_type'] ?? '') != 'a')
     { header('Location: profile.php'); exit; }
+if (empty($_SESSION['remove_aid']))
+    { header('Location: remove.php'); exit; }
 include("src/initialization.php");
 $conn = OpenCon();
 $current_animal = $_SESSION['remove_aid'];
 $a_type = $current_animal['A_TYPE'];
-$curr_aid = $current_animal['AID'];
-$new_row;
+$curr_aid = (int)$current_animal['AID'];
+$new_row = null;
 switch ($a_type) {
     case 'D':
-        $new_row = db_query($conn, "SELECT * FROM dog where AID=?", [$curr_aid]);
+        $new_row = db_query($conn, "SELECT * FROM DOG where AID=?", [$curr_aid]);
         break;
     case 'C':
-        $new_row = db_query($conn, "SELECT * FROM cat where AID=?", [$curr_aid]);
+        $new_row = db_query($conn, "SELECT * FROM CAT where AID=?", [$curr_aid]);
         break;
     case 'H':
-        $new_row = db_query($conn, "SELECT * FROM horse where AID=?", [$curr_aid]);
+        $new_row = db_query($conn, "SELECT * FROM HORSE where AID=?", [$curr_aid]);
         break;
     case 'I':
-        $new_row = db_query($conn, "SELECT * FROM insect where AID=?", [$curr_aid]);
+        $new_row = db_query($conn, "SELECT * FROM INSECT where AID=?", [$curr_aid]);
         break;
     case 'F':
-        $new_row = db_query($conn, "SELECT * FROM fish where AID=?", [$curr_aid]);
+        $new_row = db_query($conn, "SELECT * FROM FISH where AID=?", [$curr_aid]);
         break;
     case 'S':
-        $new_row = db_query($conn, "SELECT * FROM snake where AID=?", [$curr_aid]);
+        $new_row = db_query($conn, "SELECT * FROM SNAKE where AID=?", [$curr_aid]);
         break;
     case 'B':
-        $new_row = db_query($conn, "SELECT * FROM bird where AID=?", [$curr_aid]);
+        $new_row = db_query($conn, "SELECT * FROM BIRD where AID=?", [$curr_aid]);
         break;
 }
-$extra_info = $new_row->fetch_assoc();
+$extra_info = ($new_row ? $new_row->fetch_assoc() : null) ?: [];
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $aid = $current_animal['AID'];
-    $curr_pid = $_SESSION['pid'];
-    $update_sql = "UPDATE animal SET Available=0, Removed_by=? WHERE AID=?"; $update_sql_params = [$curr_pid, $curr_aid];
-    if(db_query($conn, $update_sql, $update_sql_params) == true)
+    $curr_pid = (int)$_SESSION['pid'];
+    $update_sql = "UPDATE ANIMAL SET Available=0, Removed_by=? WHERE AID=?"; $update_sql_params = [$curr_pid, $curr_aid];
+    if(db_query($conn, $update_sql, $update_sql_params) === true)
     {
+        $conn->close();
         header('Location: profile.php');
+        exit;
     }
 
 }
+$conn->close();
 ?>
 
 <!DOCTYPE HTML>
@@ -72,7 +76,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         </li>
                         <li><a href="profile.php">
                                 <?php
-                                if ($_SESSION['username'] == '')
+                                if (empty($_SESSION['username']))
                                     echo "Profile";
                                 else
                                     echo "Hi, " . h($_SESSION['username']) . "!";

@@ -1,5 +1,6 @@
 <?php
 session_start();
+include("src/initialization.php");
 ?>
 <!DOCTYPE HTML>
 <html>
@@ -28,7 +29,7 @@ session_start();
 							<a href="find.php">Find a Friend</a>
 						</li>
 						<li><a href="profile.php"><?php
-							if($_SESSION['username'] == '')
+							if(empty($_SESSION['username']))
 								echo "Profile";
 							else 
 								echo "Hi, " . h($_SESSION['username']). "!";

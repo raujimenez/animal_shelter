@@ -1,18 +1,20 @@
 <?php
 session_start();
-if ($_SESSION['p_type'] != 'u')
+if (($_SESSION['p_type'] ?? '') != 'u')
     { header('Location: profile.php'); exit; }
 include("src/initialization.php");
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $aid = $_POST['aid'];
-    $sql = "SELECT * from animal where AID=?"; $sql_params = [$aid];
+    $aid = (int)($_POST['aid'] ?? 0);
+    $sql = "SELECT * from ANIMAL where AID=?"; $sql_params = [$aid];
     $conn = OpenCon();
     $result = db_query($conn, $sql, $sql_params);
-    if ($result->num_rows != 1) { } else {
+    if ($result && $result->num_rows == 1) {
         $_SESSION['adopt_aid'] = $result->fetch_assoc();
-        $row = $result->fetch_assoc();
+        $conn->close();
         header('Location: animal_info.php');
+        exit;
     }
+    $conn->close();
 }
 
 ?>
@@ -45,7 +47,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                         </li>
                         <li><a href="profile.php">
                                 <?php
-                                if ($_SESSION['username'] == '')
+                                if (empty($_SESSION['username']))
                                     echo "Profile";
                                 else
                                     echo "Hi, " . h($_SESSION['username']) . "!";

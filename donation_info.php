@@ -1,7 +1,9 @@
 <?php
 session_start();
-if ($_SESSION['p_type'] != 'a')
+if (($_SESSION['p_type'] ?? '') != 'a')
     { header('Location: profile.php'); exit; }
+if (empty($_SESSION['b_date']) || empty($_SESSION['e_date']))
+    { header('Location: get_donation_info.php'); exit; }
 include("src/initialization.php");
 
 ?>
@@ -33,7 +35,7 @@ include("src/initialization.php");
                         </li>
                         <li><a href="profile.php">
                                 <?php
-                                if ($_SESSION['username'] == '')
+                                if (empty($_SESSION['username']))
                                     echo "Profile";
                                 else
                                     echo "Hi, " . h($_SESSION['username']) . "!";
@@ -78,19 +80,19 @@ include("src/initialization.php");
                                 $conn = OpenCon();
                                 $b_date = $_SESSION['b_date'];
                                 $e_date = $_SESSION['e_date'];
-                                $get_donation_sql = "SELECT * FROM donates_to where D_date between ? and ?;"; $get_donation_sql_params = [$b_date, $e_date];
+                                $get_donation_sql = "SELECT * FROM DONATES_TO where D_date between ? and ?;"; $get_donation_sql_params = [$b_date, $e_date];
                                 $donation_aid_arr = db_query($conn, $get_donation_sql, $get_donation_sql_params);
-                                while ($donation_aid = $donation_aid_arr->fetch_assoc()) {
-                                    $new_aid = $donation_aid['AID'];
-                                    $new_pid = $donation_aid['PID'];
-                                    $a_names = db_query($conn, "SELECT * from animal where AID=?;", [$new_aid]);
-                                    $u_names = db_query($conn, "SELECT * from profile where PID=?;", [$new_pid]);
-                                    $u_name = $u_names->fetch_assoc();
-                                    $a_name = $a_names->fetch_assoc();
-                                    echo "<tr style=\"text-align:center;\"><td>" . h($u_name['Uname']) . "</td>";
-                                    echo "<td>" . h($a_name['Name']) . "</td>";
+                                while ($donation_aid_arr && ($donation_aid = $donation_aid_arr->fetch_assoc())) {
+                                    $new_aid = (int)$donation_aid['AID'];
+                                    $new_pid = (int)$donation_aid['PID'];
+                                    $a_names = db_query($conn, "SELECT * from ANIMAL where AID=?;", [$new_aid]);
+                                    $u_names = db_query($conn, "SELECT * from PROFILE where PID=?;", [$new_pid]);
+                                    $u_name = $u_names ? $u_names->fetch_assoc() : null;
+                                    $a_name = $a_names ? $a_names->fetch_assoc() : null;
+                                    echo "<tr style=\"text-align:center;\"><td>" . h($u_name['Uname'] ?? '') . "</td>";
+                                    echo "<td>" . h($a_name['Name'] ?? '') . "</td>";
                                     echo "<td>" . h($donation_aid['D_date']) . "</td>";
-                                    echo "<td>" . "\$" . number_format($donation_aid['Amount'], 2) . "</td></tr>";
+                                    echo "<td>" . "\$" . number_format((float)$donation_aid['Amount'], 2) . "</td></tr>";
                                 }
                                 $conn->close();
                                 ?>

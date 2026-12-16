@@ -3,7 +3,7 @@ This project was created to showcase our knowledge databases to create an Animal
 
 ## Connecting to a database
   - Database settings are read from the environment variables `DB_HOST`, `DB_USER`, `DB_PASS` and `DB_NAME`
-    (defaults: `localhost`, `root`, `root`, `animal`). Set them in your web server / PHP-FPM environment instead of editing code.
+    (defaults: `localhost`, `root`, `root`, `animal`), plus optional `DB_PORT` and `DB_SOCKET`. Set them in your web server / PHP-FPM environment instead of editing code.
     - **NOTE:** If you are using phpmyadmin all you have to do is add a database that is called animal.
   - Start the server
 
@@ -30,4 +30,5 @@ Currently no admins can donate, like, adopt, or do anything to each animal. They
   - Delete animals from the database
   - View all transactions
   - Answer user Inquiries
+  - Grant admin privileges to existing users (`grant_admin.php`; regular users cannot self-promote to admin)
   

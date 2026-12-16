@@ -1,12 +1,13 @@
 <?php
 session_start();
-if ($_SESSION['p_type'] != 'a')
+if (($_SESSION['p_type'] ?? '') != 'a')
     { header('Location: profile.php'); exit; }
+if (empty($_SESSION['user_uname']))
+    { header('Location: get_user_info.php'); exit; }
 include("src/initialization.php");
-$conn = OpenCon();
 $row = $_SESSION['user_uname'];
 $uname = $row['Uname'];
-$pid = $row['PID'];
+$pid = (int)$row['PID'];
 ?>
 <!DOCTYPE HTML>
 <html>
@@ -36,7 +37,7 @@ $pid = $row['PID'];
                         </li>
                         <li><a href="profile.php">
                                 <?php
-                                if ($_SESSION['username'] == '')
+                                if (empty($_SESSION['username']))
                                     echo "Profile";
                                 else
                                     echo "Hi, " . h($_SESSION['username']) . "!";
@@ -75,15 +76,15 @@ $pid = $row['PID'];
                                 <?php
                                 $conn = OpenCon();
                                 $n_pid = $pid;
-                                $get_adoptions_sql = "SELECT * FROM adoption where PID=?;"; $get_adoptions_sql_params = [$n_pid];
+                                $get_adoptions_sql = "SELECT * FROM ADOPTION where PID=?;"; $get_adoptions_sql_params = [$n_pid];
                                 $adoption_aid_arr = db_query($conn, $get_adoptions_sql, $get_adoptions_sql_params);
-                                while ($adoption_aid = $adoption_aid_arr->fetch_assoc()) {
-                                    $new_aid = $adoption_aid['AID'];
-                                    $names = db_query($conn, "SELECT * from animal where AID=?;", [$new_aid]);
-                                    $name = $names->fetch_assoc();
-                                    echo "<tr style=\"text-align:center;\"><td>" . h($name['Name']) . "</td>";
+                                while ($adoption_aid_arr && ($adoption_aid = $adoption_aid_arr->fetch_assoc())) {
+                                    $new_aid = (int)$adoption_aid['AID'];
+                                    $names = db_query($conn, "SELECT * from ANIMAL where AID=?;", [$new_aid]);
+                                    $name = $names ? $names->fetch_assoc() : null;
+                                    echo "<tr style=\"text-align:center;\"><td>" . h($name['Name'] ?? '') . "</td>";
                                     echo "<td>" . h($adoption_aid['adopt_date']) . "</td>";
-                                    echo "<td>" . "\$" . number_format($adoption_aid['fee'], 2) . "</td></tr>";
+                                    echo "<td>" . "\$" . number_format((float)$adoption_aid['fee'], 2) . "</td></tr>";
                                 }
                                 $conn->close();
                                 ?>
@@ -101,15 +102,15 @@ $pid = $row['PID'];
                                 <?php
                                 $conn = OpenCon();
                                 $new_pid = $pid;
-                                $get_donations_sql = "SELECT * FROM donates_to where PID=?;"; $get_donations_sql_params = [$new_pid];
+                                $get_donations_sql = "SELECT * FROM DONATES_TO where PID=?;"; $get_donations_sql_params = [$new_pid];
                                 $donations_arr = db_query($conn, $get_donations_sql, $get_donations_sql_params);
-                                while ($donation_aid = $donations_arr->fetch_assoc()) {
-                                    $n_aid = $donation_aid['AID'];
-                                    $names_d = db_query($conn, "SELECT * from animal where AID=?;", [$n_aid]);
-                                    $name_d = $names_d->fetch_assoc();
-                                    echo "<tr style=\"text-align:center;\"><td>" . h($name_d['Name']) . "</td>";
+                                while ($donations_arr && ($donation_aid = $donations_arr->fetch_assoc())) {
+                                    $n_aid = (int)$donation_aid['AID'];
+                                    $names_d = db_query($conn, "SELECT * from ANIMAL where AID=?;", [$n_aid]);
+                                    $name_d = $names_d ? $names_d->fetch_assoc() : null;
+                                    echo "<tr style=\"text-align:center;\"><td>" . h($name_d['Name'] ?? '') . "</td>";
                                     echo "<td>" . h($donation_aid['D_date']) . "</td>";
-                                    echo "<td>" . "\$" . number_format($donation_aid['Amount'], 2) . "</td></tr>";
+                                    echo "<td>" . "\$" . number_format((float)$donation_aid['Amount'], 2) . "</td></tr>";
                                 }
                                 $conn->close();
                                 ?>
@@ -120,14 +121,13 @@ $pid = $row['PID'];
                                 </tr>
                                 <?php
                                 $conn = OpenCon();
-                                $get_donations_sql = "SELECT * FROM likes where PID=?;"; $get_donations_sql_params = [$pid];
+                                $get_donations_sql = "SELECT * FROM LIKES where PID=?;"; $get_donations_sql_params = [$pid];
                                 $donations_arr = db_query($conn, $get_donations_sql, $get_donations_sql_params);
-                                while ($donation_aid = $donations_arr->fetch_assoc()) {
-                                    $n_aid = $donation_aid['AID'];
-                                    $names_d = db_query($conn, "SELECT * from animal where AID=?;", [$n_aid]);
-                                    $name_d = $names_d->fetch_assoc();
-                                    echo "<tr style=\"text-align:center;\"><td>" . h($name_d['Name']) . "</td>";
-                                    
+                                while ($donations_arr && ($donation_aid = $donations_arr->fetch_assoc())) {
+                                    $n_aid = (int)$donation_aid['AID'];
+                                    $names_d = db_query($conn, "SELECT * from ANIMAL where AID=?;", [$n_aid]);
+                                    $name_d = $names_d ? $names_d->fetch_assoc() : null;
+                                    echo "<tr style=\"text-align:center;\"><td>" . h($name_d['Name'] ?? '') . "</td></tr>";
                                 }
                                 $conn->close();
                                 ?>
