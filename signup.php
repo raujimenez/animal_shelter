@@ -2,7 +2,7 @@
 session_start();
 if(!empty($_SESSION['username']))
 {
-    header('Location: profile.php');
+    header('Location: profile.php'); exit;
 }
 include("src/initialization.php");
 $conn = OpenCon();
@@ -21,10 +21,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $p_type = 'u';
         $j_date = date("Y-m-d H:i:s");
 
-        $sql = "INSERT INTO profile (Fname, Minit, Lname, Email, Phone, uname, P_Password, P_TYPE, Jdate) VALUES ('$fname', '$minit', '$lname','$email','$phone','$username','$password','$p_type','$j_date');";
-        if ($conn->query($sql) == true) {
-                $result = $conn->query("SELECT * FROM PROFILE WHERE Uname = '$username' AND P_Password = '$password';");
+        $sql = "INSERT INTO profile (Fname, Minit, Lname, Email, Phone, uname, P_Password, P_TYPE, Jdate) VALUES (?, ?, ?,?,?,?,?,?,?);"; $sql_params = [$fname, $minit, $lname, $email, $phone, $username, password_hash($password, PASSWORD_DEFAULT), $p_type, $j_date];
+        if (db_query($conn, $sql, $sql_params) == true) {
+                $result = db_query($conn, "SELECT * FROM PROFILE WHERE PID = ?;", [(int)$conn->insert_id]);
                 $all_user_info = $result->fetch_assoc();
+                session_regenerate_id(true);
                 $_SESSION['pid'] = $all_user_info['PID'];
                 $_SESSION['fname'] = $all_user_info['Fname'];
                 $_SESSION['minit'] = $all_user_info['Minit'];
@@ -33,8 +34,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 $_SESSION['email'] = $all_user_info['Email'];
                 $_SESSION['p_type'] = $all_user_info['P_TYPE'];
                 $_SESSION['username'] = $all_user_info['Uname'];
-                $_SESSION['password'] = $all_user_info['P_Password'];
+                $_SESSION['jdate'] = $all_user_info['Jdate'];
                 header('Location: profile.php');
+                exit;
             }
     }
 }
@@ -72,7 +74,7 @@ $conn->close();
                                 if ($_SESSION['username'] == '')
                                     echo "Profile";
                                 else
-                                    echo "Hi, " . $_SESSION['username'] . "!";
+                                    echo "Hi, " . h($_SESSION['username']) . "!";
                                 ?>
                             </a></li>
                         <li class="break"><a href="inquiry.php">Inquiries</a></li>
@@ -112,7 +114,7 @@ $conn->close();
                             </div>
 
                             <div class="col-12" style="text-align:center;">
-                                <input name="password" placeholder="password" type="text" maxlength="12" minlength="1"/>
+                                <input name="password" placeholder="password" type="password" maxlength="72" minlength="1"/>
                             </div>
 
                             <div class="col-12">

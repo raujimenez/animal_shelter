@@ -1,7 +1,7 @@
 <?php
 session_start();
 if($_SESSION['p_type'] != 'a')
-    header('Location: profile.php');
+    { header('Location: profile.php'); exit; }
 include("src/initialization.php");
 $pet_info = $_SESSION['curr_aid'];
 $aid = $pet_info['AID'];
@@ -17,47 +17,49 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $kid_friendly = $_POST['kid_friendly'];
     $description = $_POST['description'];
     //standard statement
-    $sql = "UPDATE animal SET Name='$name', Color='$color', is_vac=$vac, Diet='$diet', Weight='$weight', Height='$height',  is_kid_friendly=$kid_friendly, Description='$description' WHERE AID=$aid;";
+    $sql = "UPDATE animal SET Name=?, Color=?, is_vac=?, Diet=?, Weight=?, Height=?, is_kid_friendly=?, Description=? WHERE AID=?;";
+    $params = [$name, $color, (int)$vac, $diet, $weight, $height, (int)$kid_friendly, $description, $aid];
+    $group_params = [];
     $group_sql = "";
     switch ($a_type) {
         case 'D':
             $can_reproduce = $_POST['att1'];
-            $group_sql = "UPDATE dog SET canReproduce=$can_reproduce WHERE AID=$aid;";
+            $group_sql = "UPDATE dog SET canReproduce=? WHERE AID=?;"; $group_params = [(int)$can_reproduce, $aid];
             break;
         case 'C':
             $is_declaw = $_POST['att1'];
             $can_reproduce = $_POST['att2'];
-            $group_sql = "UPDATE cat SET isDeclaw=$is_declaw, canReproduce=$can_reproduce WHERE AID=$aid;";
+            $group_sql = "UPDATE cat SET isDeclaw=?, canReproduce=? WHERE AID=?;"; $group_params = [(int)$is_declaw, (int)$can_reproduce, $aid];
             break;
         case 'H':
             $is_ride = $_POST['att1'];
             $speed = $_POST['att2'];
-            $group_sql = "UPDATE horse SET isRide=$is_ride, Speed='$speed' WHERE AID=$aid;";
+            $group_sql = "UPDATE horse SET isRide=?, Speed=? WHERE AID=?;"; $group_params = [(int)$is_ride, $speed, $aid];
             break;
         case 'I':
             $is_poison = $_POST['att1'];
             $has_wings = $_POST['att2'];
-            $group_sql = "UPDATE insect SET is_Poison=$is_poison, has_Wings=$has_wings WHERE AID=$aid;";
+            $group_sql = "UPDATE insect SET is_Poison=?, has_Wings=? WHERE AID=?;"; $group_params = [(int)$is_poison, (int)$has_wings, $aid];
             break;
         case 'F':
             $w_type = $_POST['att1'];
             $tanksize = $_POST['att2'];
-            $group_sql = "UPDATE fish SET w_type='$w_type', Tanksize='$tanksize'  WHERE AID=$aid;";
+            $group_sql = "UPDATE fish SET w_type=?, Tanksize=? WHERE AID=?;"; $group_params = [$w_type, $tanksize, $aid];
             break;
         case 'S':
             $is_poison = $_POST['att1'];
             $length = $_POST['att2'];
-            $group_sql = "UPDATE snake SET is_Poison=$is_poison, s_Length='$length' WHERE AID=$aid;";
+            $group_sql = "UPDATE snake SET is_Poison=?, s_Length=? WHERE AID=?;"; $group_params = [(int)$is_poison, $length, $aid];
             break;
         case 'B':
             $is_noisy = $_POST['att1'];
             $w_span = $_POST['att2'];
-            $group_sql = "UPDATE bird SET w_span='$w_span', isNoisy=$is_noisy WHERE AID=$aid;";
+            $group_sql = "UPDATE bird SET w_span=?, isNoisy=? WHERE AID=?;"; $group_params = [$w_span, (int)$is_noisy, $aid];
             break;
     }
     $conn = OpenCon();
-    if ($conn->query($sql) == true) {
-        if ($conn->query($group_sql) == true) {
+    if (db_query($conn, $sql, $params) == true) {
+        if (db_query($conn, $group_sql, $group_params) == true) {
             $conn->close();
             header('Location: update_pet.php');
         } else {
@@ -103,7 +105,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                 if ($_SESSION['username'] == '')
                                     echo "Profile";
                                 else
-                                    echo "Hi, " . $_SESSION['username'] . "!";
+                                    echo "Hi, " . h($_SESSION['username']) . "!";
                                 ?>
                             </a></li>
                         <li class="break"><a href="inquiry.php">Inquiries</a></li>
@@ -120,31 +122,31 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
                 <section class="col-6 col-12-narrower">
                     <header>
-                        <h1 style="text-align:center;">Change info of <?php echo $pet_info['Name'] ?></h1>
+                        <h1 style="text-align:center;">Change info of <?php echo h($pet_info['Name']) ?></h1>
                     </header>
                     <form method="post" action="#">
                         <div class="row gtr-50">
                             <div class="col-12" style="text-align:center; width:40%; ">
-                                <input name="name" placeholder="Name" type="text" maxlength="100" minlength="1" value="<?php echo $pet_info['Name']; ?>" />
+                                <input name="name" placeholder="Name" type="text" maxlength="100" minlength="1" value="<?php echo h($pet_info['Name']); ?>" />
                             </div>
                             <div class="col-12" style="text-align:center; width:40%; ">
-                                <input name="color" placeholder="Color" type="text" maxlength="50" minlength="1" value="<?php echo $pet_info['Color']; ?>" />
+                                <input name="color" placeholder="Color" type="text" maxlength="50" minlength="1" value="<?php echo h($pet_info['Color']); ?>" />
                             </div>
                             <div class="col-12" style="text-align:center; width:20%; ">
-                                <select name="vac" value="<?php echo $pet_info['is_vac']; ?>">
+                                <select name="vac" value="<?php echo h($pet_info['is_vac']); ?>">
                                     <option value="1" <?php if ($pet_info['is_vac'] == 1) echo 'selected="selected"'; ?>>Vaccinated</option>
                                     <option value="0" <?php if ($pet_info['is_vac'] == 0) echo 'selected="selected"'; ?>>Not Vaccinated</option>
                                 </select>
                             </div>
                             <div class="col-12" style="text-align:center; width:40%;">
-                                <input name="diet" placeholder="Diet" type="text" maxlength="200" minlength="1" value="<?php echo $pet_info['Diet']; ?>" />
+                                <input name="diet" placeholder="Diet" type="text" maxlength="200" minlength="1" value="<?php echo h($pet_info['Diet']); ?>" />
                             </div>
 
                             <div class="col-12" style="text-align:center; width:20%; ">
-                                <input name="weight" placeholder="Weight" type="number" min="0" step=".01" value="<?php echo $pet_info['Weight']; ?>" />
+                                <input name="weight" placeholder="Weight" type="number" min="0" step=".01" value="<?php echo h($pet_info['Weight']); ?>" />
                             </div>
                             <div class="col-12" style="text-align:center; width:20%; ">
-                                <input name="height" placeholder="Height" type="number" min="0" step=".01" value="<?php echo $pet_info['Height']; ?>" />
+                                <input name="height" placeholder="Height" type="number" min="0" step=".01" value="<?php echo h($pet_info['Height']); ?>" />
                             </div>
 
                             <div class="col-12" style="text-align:center; width:20%; ">
@@ -160,14 +162,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                 </select>
                             </div>
                             <div class="col-12">
-                                <textarea name="description" placeholder="Description" maxlength="500"><?php echo $pet_info['Description']; ?></textarea>
+                                <textarea name="description" placeholder="Description" maxlength="500"><?php echo h($pet_info['Description']); ?></textarea>
                             </div>
                             <?php
                             $conn = OpenCon();
 
                             switch ($a_type) {
                                 case 'D':
-                                    $group_result = $conn->query("SELECT * FROM dog WHERE AID='$aid'");
+                                    $group_result = db_query($conn, "SELECT * FROM dog WHERE AID=?", [$aid]);
                                     $group_row = $group_result->fetch_assoc();
                                     echo '                            <!-- Dog -->
                                     <div class="col-12" style="text-align:center; width:100%; ">
@@ -182,7 +184,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                     <!-- Dog end -->';
                                     break;
                                 case 'C':
-                                    $group_result = $conn->query("SELECT * FROM cat WHERE AID='$aid';");
+                                    $group_result = db_query($conn, "SELECT * FROM cat WHERE AID=?;", [$aid]);
                                     $group_row = $group_result->fetch_assoc();
                                     echo '<!--Cat-->
                                     <div class="col-12" style="text-align:center; width:100%; ">
@@ -207,7 +209,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                     </div> ';
                                     break;
                                 case 'H':
-                                    $group_result = $conn->query("SELECT * FROM horse WHERE AID='$aid';");
+                                    $group_result = db_query($conn, "SELECT * FROM horse WHERE AID=?;", [$aid]);
                                     $group_row = $group_result->fetch_assoc();
                                     echo '                            <!-- horse -->
                                     <div class="col-12" style="text-align:center; width:100%; ">
@@ -222,12 +224,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                     </div>
                                     <div class="col-12" style="text-align:center; width:40%; ">
                                         <input name="att2" placeholder="Speed" type="number" min="0" step="0.01" value="';
-                                    echo $group_row['Speed'];
+                                    echo h($group_row['Speed']);
                                     echo '" />
                                     </div>';
                                     break;
                                 case 'I':
-                                    $group_result = $conn->query("SELECT * FROM insect WHERE AID='$aid';");
+                                    $group_result = db_query($conn, "SELECT * FROM insect WHERE AID=?;", [$aid]);
                                     $group_row = $group_result->fetch_assoc();
                                     echo '                            <!--INSECT-->
                                     <div class="col-12" style="text-align:center; width:100%; ">
@@ -252,7 +254,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                     </div>';
                                     break;
                                 case 'F':
-                                    $group_result = $conn->query("SELECT * FROM fish WHERE AID='$aid';");
+                                    $group_result = db_query($conn, "SELECT * FROM fish WHERE AID=?;", [$aid]);
                                     $group_row = $group_result->fetch_assoc();
                                     echo '<!--fish-->
                                     <div class="col-12" style="text-align:center; width:100%; ">
@@ -268,13 +270,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                     </div>
                                     <div class="col-12" style="text-align:center; width:100%; ">
                                         <input name="att2" placeholder="Tank Size" type="number" min="0" step="0.01" value="';
-                                    echo $group_row['Tanksize'];
+                                    echo h($group_row['Tanksize']);
                                     echo '"/>
                                     </div>
                                     ';
                                     break;
                                 case 'S':
-                                    $group_result = $conn->query("SELECT * FROM snake WHERE AID='$aid';");
+                                    $group_result = db_query($conn, "SELECT * FROM snake WHERE AID=?;", [$aid]);
                                     $group_row = $group_result->fetch_assoc();
                                     echo '<!--Snake -->
                                     <div class="col-12" style="text-align:center; width:100%; ">
@@ -290,14 +292,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                     <div class="col-12" style="text-align:center; width:100%; ">
                                         <input name="att2" placeholder="Length" type="number" min="0" step="0.01" value="';
 
-                                    echo $group_row['s_Length'];
+                                    echo h($group_row['s_Length']);
 
                                     echo '" />
                                     </div>';
 
                                     break;
                                 case 'B':
-                                    $group_result = $conn->query("SELECT * FROM bird WHERE AID='$aid';");
+                                    $group_result = db_query($conn, "SELECT * FROM bird WHERE AID=?;", [$aid]);
                                     $group_row = $group_result->fetch_assoc();
                                     echo '<!--bird-->
                                     <div class="col-12" style="text-align:center; width:100%; ">
@@ -312,7 +314,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                     </div>
                                     <div class="col-12" style="text-align:center; width:100%; ">
                                         <input name="att2" placeholder="Wing span" type="number" min="0" step="0.01" value="';
-                                    echo $group_row['w_span'];
+                                    echo h($group_row['w_span']);
                                     echo '"/>
                                     </div>';
                                     break;

@@ -1,13 +1,13 @@
 <?php
 session_start();
 if ($_SESSION['p_type'] != 'a')
-    header('Location: profile.php');
+    { header('Location: profile.php'); exit; }
 include("src/initialization.php");
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $username = $_POST['username'];
-    $sql = "SELECT * from profile where Uname='$username'";
+    $sql = "SELECT * from profile where Uname=?"; $sql_params = [$username];
     $conn = OpenCon();
-    $result = $conn->query($sql);
+    $result = db_query($conn, $sql, $sql_params);
     if ($result->num_rows != 1) { } else {
         $_SESSION['user_uname'] = $result->fetch_assoc();
         header('Location: see_info.php');
@@ -47,7 +47,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                 if ($_SESSION['username'] == '')
                                     echo "Profile";
                                 else
-                                    echo "Hi, " . $_SESSION['username'] . "!";
+                                    echo "Hi, " . h($_SESSION['username']) . "!";
                                 ?>
                             </a></li>
                         <li class="break"><a href="inquiry.php">Inquiries</a></li>

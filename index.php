@@ -31,7 +31,7 @@ session_start();
 							if($_SESSION['username'] == '')
 								echo "Profile";
 							else 
-								echo "Hi, " . $_SESSION['username']. "!";
+								echo "Hi, " . h($_SESSION['username']). "!";
 						?></a></li>
 						<li class="break"><a href="inquiry.php">Inquiries</a></li>
 						<li><a href="logout.php">Logout</a></li>
@@ -55,7 +55,7 @@ session_start();
 						<?php
 							if(!empty($_SESSION['username']))
 							{
-								echo "Welcome back, " . $_SESSION['username'];
+								echo "Welcome back, " . h($_SESSION['username']);
 							}
 							else
 							{

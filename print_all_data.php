@@ -1,5 +1,7 @@
 <?php
 session_start();
+//only admins can access this page
+if (($_SESSION['p_type'] ?? '') != 'a') { header('Location: profile.php'); exit; }
 
 
 include("src/initialization.php");
@@ -35,7 +37,7 @@ include("src/initialization.php");
                                 if ($_SESSION['username'] == '')
                                     echo "Profile";
                                 else
-                                    echo "Hi, " . $_SESSION['username'] . "!";
+                                    echo "Hi, " . h($_SESSION['username']) . "!";
                                 ?>
                             </a></li>
                         <li class="break"><a href="inquiry.php">Inquiries</a></li>
@@ -52,7 +54,7 @@ include("src/initialization.php");
                 <section class="col-6 col-12-narrower">
                     <div style="text-align:center;margin-left:auto;margin-right:auto;">
                         <h3>
-                            Here is the information for <?php echo $uname; ?>
+                            Here is the information for <?php echo h($uname); ?>
                             <h3>
                     </div>
                 </section>
@@ -77,10 +79,10 @@ include("src/initialization.php");
                                 $donation_aid_arr = $conn->query($get_donation_sql);
                                 while ($donation_aid = $donation_aid_arr->fetch_assoc()) {
                                     echo "<tr style=\"text-align:center;\">";
-                                    echo "<td>" . $donation_aid['d_id'] . "</td>";
-                                    echo "<td>" . $donation_aid['AID'] . "</td>";
-                                    echo "<td>" . $donation_aid['PID'] . "</td>";
-                                    echo "<td>" . $donation_aid['D_date'] . "</td>";
+                                    echo "<td>" . h($donation_aid['d_id']) . "</td>";
+                                    echo "<td>" . h($donation_aid['AID']) . "</td>";
+                                    echo "<td>" . h($donation_aid['PID']) . "</td>";
+                                    echo "<td>" . h($donation_aid['D_date']) . "</td>";
                                     echo "<td>" . "\$" . number_format($donation_aid['Amount'], 2) . "</td></tr>";
                                 }
                                 $conn->close();
@@ -103,9 +105,9 @@ include("src/initialization.php");
                                 $donation_aid_arr = $conn->query($get_donation_sql);
                                 while ($donation_aid = $donation_aid_arr->fetch_assoc()) {
                                     echo "<tr style=\"text-align:center;\">";
-                                    echo "<td>" . $donation_aid['AID'] . "</td>";
-                                    echo "<td>" . $donation_aid['PID'] . "</td>";
-                                    echo "<td>" . $donation_aid['adopt_date'] . "</td>";
+                                    echo "<td>" . h($donation_aid['AID']) . "</td>";
+                                    echo "<td>" . h($donation_aid['PID']) . "</td>";
+                                    echo "<td>" . h($donation_aid['adopt_date']) . "</td>";
                                     echo "<td>" . "\$" . number_format($donation_aid['fee'], 2) . "</td></tr>";
                                 }
                                 $conn->close();
@@ -140,23 +142,23 @@ include("src/initialization.php");
                                     $donation_aid_arr = $conn->query($get_donation_sql);
                                     while ($donation_aid = $donation_aid_arr->fetch_assoc()) {
                                         echo "<tr style=\"text-align:center;\">";
-                                        echo "<td>" . $donation_aid['AID'] . "</td>";
-                                        echo "<td>" . $donation_aid['Added_by'] . "</td>";
-                                        echo "<td>" . $donation_aid['Removed_by'] . "</td>";
-                                        echo "<td>" . $donation_aid['Name'] . "</td>";
-                                        echo "<td>" . $donation_aid['A_TYPE'] . "</td>";
-                                        echo "<td>" . $donation_aid['Sex'] . "</td>";
-                                        echo "<td>" . $donation_aid['Color'] . "</td>";
-                                        echo "<td>" . $donation_aid['Diet'] . "</td>";
-                                        echo "<td>" . $donation_aid['Available'] . "</td>";
-                                        echo "<td>" . $donation_aid['Weight'] . "</td>";
-                                        echo "<td>" . $donation_aid['Height'] . "</td>";
-                                        echo "<td>" . $donation_aid['DoB'] . "</td>";
-                                        echo "<td>" . $donation_aid['is_kid_friendly'] . "</td>";
-                                        echo "<td>" . $donation_aid['is_vac'] . "</td>";
-                                        echo "<td>" . $donation_aid['Description'] . "</td>";
-                                        echo "<td>" . $donation_aid['A_date'] . "</td>";
-                                        echo "<td>" . $donation_aid['Breed'] . "</td>";
+                                        echo "<td>" . h($donation_aid['AID']) . "</td>";
+                                        echo "<td>" . h($donation_aid['Added_by']) . "</td>";
+                                        echo "<td>" . h($donation_aid['Removed_by']) . "</td>";
+                                        echo "<td>" . h($donation_aid['Name']) . "</td>";
+                                        echo "<td>" . h($donation_aid['A_TYPE']) . "</td>";
+                                        echo "<td>" . h($donation_aid['Sex']) . "</td>";
+                                        echo "<td>" . h($donation_aid['Color']) . "</td>";
+                                        echo "<td>" . h($donation_aid['Diet']) . "</td>";
+                                        echo "<td>" . h($donation_aid['Available']) . "</td>";
+                                        echo "<td>" . h($donation_aid['Weight']) . "</td>";
+                                        echo "<td>" . h($donation_aid['Height']) . "</td>";
+                                        echo "<td>" . h($donation_aid['DoB']) . "</td>";
+                                        echo "<td>" . h($donation_aid['is_kid_friendly']) . "</td>";
+                                        echo "<td>" . h($donation_aid['is_vac']) . "</td>";
+                                        echo "<td>" . h($donation_aid['Description']) . "</td>";
+                                        echo "<td>" . h($donation_aid['A_date']) . "</td>";
+                                        echo "<td>" . h($donation_aid['Breed']) . "</td>";
                                         echo "</td></tr>";
                                     }
                                     $conn->close();
@@ -176,7 +178,6 @@ include("src/initialization.php");
                                         <th colspan="1" style="border:1px solid black;">Middle Initital</th>
                                         <th colspan="1" style="border:1px solid black;">Join Date</th>
                                         <th colspan="1" style="border:1px solid black;">Profile Type</th>
-                                        <th colspan="1" style="border:1px solid black;">Password</th>
                                         <th colspan="1" style="border:1px solid black;">Username</th>
                                         <th colspan="1" style="border:1px solid black;">Social Security number</th>
                                     </tr>
@@ -186,17 +187,16 @@ include("src/initialization.php");
                                     $donation_aid_arr = $conn->query($get_donation_sql);
                                     while ($donation_aid = $donation_aid_arr->fetch_assoc()) {
                                         echo "<tr style=\"text-align:center;\">";
-                                        echo "<td>" . $donation_aid['PID'] . "</td>";
-                                        echo "<td>" . $donation_aid['Email'] . "</td>";
-                                        echo "<td>" . $donation_aid['Phone'] . "</td>";
-                                        echo "<td>" . $donation_aid['Fname'] . "</td>";
-                                        echo "<td>" . $donation_aid['Lname'] . "</td>";
-                                        echo "<td>" . $donation_aid['Minit'] . "</td>";
-                                        echo "<td>" . $donation_aid['Jdate'] . "</td>";
-                                        echo "<td>" . $donation_aid['P_TYPE'] . "</td>";
-                                        echo "<td>" . $donation_aid['P_Password'] . "</td>";
-                                        echo "<td>" . $donation_aid['Uname'] . "</td>";
-                                        echo "<td>" . $donation_aid['Ssn'] . "</td>";
+                                        echo "<td>" . h($donation_aid['PID']) . "</td>";
+                                        echo "<td>" . h($donation_aid['Email']) . "</td>";
+                                        echo "<td>" . h($donation_aid['Phone']) . "</td>";
+                                        echo "<td>" . h($donation_aid['Fname']) . "</td>";
+                                        echo "<td>" . h($donation_aid['Lname']) . "</td>";
+                                        echo "<td>" . h($donation_aid['Minit']) . "</td>";
+                                        echo "<td>" . h($donation_aid['Jdate']) . "</td>";
+                                        echo "<td>" . h($donation_aid['P_TYPE']) . "</td>";
+                                        echo "<td>" . h($donation_aid['Uname']) . "</td>";
+                                        echo "<td>" . h($donation_aid['Ssn']) . "</td>";
                                         echo "</td></tr>";
                                     }
                                     $conn->close();
@@ -218,8 +218,8 @@ include("src/initialization.php");
                                     $donation_aid_arr = $conn->query($get_donation_sql);
                                     while ($donation_aid = $donation_aid_arr->fetch_assoc()) {
                                         echo "<tr style=\"text-align:center;\">";
-                                        echo "<td>" . $donation_aid['AID'] . "</td>";
-                                        echo "<td>" . $donation_aid['canReproduce'] . "</td>";
+                                        echo "<td>" . h($donation_aid['AID']) . "</td>";
+                                        echo "<td>" . h($donation_aid['canReproduce']) . "</td>";
                                         echo "</td></tr>";
                                     }
                                     $conn->close();
@@ -241,9 +241,9 @@ include("src/initialization.php");
                                     $donation_aid_arr = $conn->query($get_donation_sql);
                                     while ($donation_aid = $donation_aid_arr->fetch_assoc()) {
                                         echo "<tr style=\"text-align:center;\">";
-                                        echo "<td>" . $donation_aid['AID'] . "</td>";
-                                        echo "<td>" . $donation_aid['w_span'] . "</td>";
-                                        echo "<td>" . $donation_aid['isNoisy'] . "</td>";
+                                        echo "<td>" . h($donation_aid['AID']) . "</td>";
+                                        echo "<td>" . h($donation_aid['w_span']) . "</td>";
+                                        echo "<td>" . h($donation_aid['isNoisy']) . "</td>";
 
                                         echo "</td></tr>";
                                     }
@@ -266,9 +266,9 @@ include("src/initialization.php");
                                     $donation_aid_arr = $conn->query($get_donation_sql);
                                     while ($donation_aid = $donation_aid_arr->fetch_assoc()) {
                                         echo "<tr style=\"text-align:center;\">";
-                                        echo "<td>" . $donation_aid['AID'] . "</td>";
-                                        echo "<td>" . $donation_aid['isDeclaw'] . "</td>";
-                                        echo "<td>" . $donation_aid['canReproduce'] . "</td>";
+                                        echo "<td>" . h($donation_aid['AID']) . "</td>";
+                                        echo "<td>" . h($donation_aid['isDeclaw']) . "</td>";
+                                        echo "<td>" . h($donation_aid['canReproduce']) . "</td>";
 
                                         echo "</td></tr>";
                                     }
@@ -291,9 +291,9 @@ include("src/initialization.php");
                                     $donation_aid_arr = $conn->query($get_donation_sql);
                                     while ($donation_aid = $donation_aid_arr->fetch_assoc()) {
                                         echo "<tr style=\"text-align:center;\">";
-                                        echo "<td>" . $donation_aid['AID'] . "</td>";
-                                        echo "<td>" . $donation_aid['w_type'] . "</td>";
-                                        echo "<td>" . $donation_aid['Tanksize'] . "</td>";
+                                        echo "<td>" . h($donation_aid['AID']) . "</td>";
+                                        echo "<td>" . h($donation_aid['w_type']) . "</td>";
+                                        echo "<td>" . h($donation_aid['Tanksize']) . "</td>";
 
                                         echo "</td></tr>";
                                     }
@@ -316,9 +316,9 @@ include("src/initialization.php");
                                     $donation_aid_arr = $conn->query($get_donation_sql);
                                     while ($donation_aid = $donation_aid_arr->fetch_assoc()) {
                                         echo "<tr style=\"text-align:center;\">";
-                                        echo "<td>" . $donation_aid['AID'] . "</td>";
-                                        echo "<td>" . $donation_aid['isRide'] . "</td>";
-                                        echo "<td>" . $donation_aid['Speed'] . "</td>";
+                                        echo "<td>" . h($donation_aid['AID']) . "</td>";
+                                        echo "<td>" . h($donation_aid['isRide']) . "</td>";
+                                        echo "<td>" . h($donation_aid['Speed']) . "</td>";
 
                                         echo "</td></tr>";
                                     }
@@ -341,9 +341,9 @@ include("src/initialization.php");
                                     $donation_aid_arr = $conn->query($get_donation_sql);
                                     while ($donation_aid = $donation_aid_arr->fetch_assoc()) {
                                         echo "<tr style=\"text-align:center;\">";
-                                        echo "<td>" . $donation_aid['AID'] . "</td>";
-                                        echo "<td>" . $donation_aid['is_Poison'] . "</td>";
-                                        echo "<td>" . $donation_aid['has_Wings'] . "</td>";
+                                        echo "<td>" . h($donation_aid['AID']) . "</td>";
+                                        echo "<td>" . h($donation_aid['is_Poison']) . "</td>";
+                                        echo "<td>" . h($donation_aid['has_Wings']) . "</td>";
 
                                         echo "</td></tr>";
                                     }
@@ -366,9 +366,9 @@ include("src/initialization.php");
                                     $donation_aid_arr = $conn->query($get_donation_sql);
                                     while ($donation_aid = $donation_aid_arr->fetch_assoc()) {
                                         echo "<tr style=\"text-align:center;\">";
-                                        echo "<td>" . $donation_aid['AID'] . "</td>";
-                                        echo "<td>" . $donation_aid['is_Poison'] . "</td>";
-                                        echo "<td>" . $donation_aid['s_Length'] . "</td>";
+                                        echo "<td>" . h($donation_aid['AID']) . "</td>";
+                                        echo "<td>" . h($donation_aid['is_Poison']) . "</td>";
+                                        echo "<td>" . h($donation_aid['s_Length']) . "</td>";
 
                                         echo "</td></tr>";
                                     }
@@ -390,8 +390,8 @@ include("src/initialization.php");
                                     $donation_aid_arr = $conn->query($get_donation_sql);
                                     while ($donation_aid = $donation_aid_arr->fetch_assoc()) {
                                         echo "<tr style=\"text-align:center;\">";
-                                        echo "<td>" . $donation_aid['AID'] . "</td>";
-                                        echo "<td>" . $donation_aid['PID'] . "</td>";
+                                        echo "<td>" . h($donation_aid['AID']) . "</td>";
+                                        echo "<td>" . h($donation_aid['PID']) . "</td>";
                                         echo "</td></tr>";
                                     }
                                     $conn->close();
@@ -418,13 +418,13 @@ include("src/initialization.php");
                                     $donation_aid_arr = $conn->query($get_donation_sql);
                                     while ($donation_aid = $donation_aid_arr->fetch_assoc()) {
                                         echo "<tr style=\"text-align:center;\">";
-                                        echo "<td>" . $donation_aid['Inquiry_id'] . "</td>";
-                                        echo "<td>" . $donation_aid['u_q'] . "</td>";
-                                        echo "<td>" . $donation_aid['U_PID'] . "</td>";
-                                        echo "<td>" . $donation_aid['A_PID'] . "</td>";
-                                        echo "<td>" . $donation_aid['AID'] . "</td>";
-                                        echo "<td>" . $donation_aid['u_date'] . "</td>";
-                                        echo "<td>" . $donation_aid['a_date'] . "</td>";
+                                        echo "<td>" . h($donation_aid['Inquiry_id']) . "</td>";
+                                        echo "<td>" . h($donation_aid['u_q']) . "</td>";
+                                        echo "<td>" . h($donation_aid['U_PID']) . "</td>";
+                                        echo "<td>" . h($donation_aid['A_PID']) . "</td>";
+                                        echo "<td>" . h($donation_aid['AID']) . "</td>";
+                                        echo "<td>" . h($donation_aid['u_date']) . "</td>";
+                                        echo "<td>" . h($donation_aid['a_date']) . "</td>";
 
                                         echo "</td></tr>";
                                     }
@@ -446,8 +446,8 @@ include("src/initialization.php");
                                     $donation_aid_arr = $conn->query($get_donation_sql);
                                     while ($donation_aid = $donation_aid_arr->fetch_assoc()) {
                                         echo "<tr style=\"text-align:center;\">";
-                                        echo "<td>" . $donation_aid['AID'] . "</td>";
-                                        echo "<td>" . $donation_aid['Sickness_str'] . "</td>";
+                                        echo "<td>" . h($donation_aid['AID']) . "</td>";
+                                        echo "<td>" . h($donation_aid['Sickness_str']) . "</td>";
                                         echo "</td></tr>";
                                     }
                                     $conn->close();
@@ -469,9 +469,9 @@ include("src/initialization.php");
                                     $donation_aid_arr = $conn->query($get_donation_sql);
                                     while ($donation_aid = $donation_aid_arr->fetch_assoc()) {
                                         echo "<tr style=\"text-align:center;\">";
-                                        echo "<td>" . $donation_aid['admin_id'] . "</td>";
-                                        echo "<td>" . $donation_aid['a_date'] . "</td>";
-                                        echo "<td>" . $donation_aid['a_ans'] . "</td>";
+                                        echo "<td>" . h($donation_aid['admin_id']) . "</td>";
+                                        echo "<td>" . h($donation_aid['a_date']) . "</td>";
+                                        echo "<td>" . h($donation_aid['a_ans']) . "</td>";
                                         echo "</td></tr>";
                                     }
                                     $conn->close();

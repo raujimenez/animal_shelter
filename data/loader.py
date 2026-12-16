@@ -1,3 +1,12 @@
+import subprocess
+
+
+def hash_password(pw):
+    # bcrypt hash compatible with PHP password_verify() (needs Apache's htpasswd)
+    out = subprocess.check_output(['htpasswd', '-bnBC', '10', '', pw]).decode().strip()
+    return out[1:]
+
+
 emails = open('data/emails.txt', 'r')
 phones = open('data/phone.txt', 'r')
 names = open('data/users.txt', 'r')
@@ -13,7 +22,7 @@ for i in range(0, 50):
     name = names.readline()
     date = "'" + dates.readline().split('\n')[0] + "', "
     tp = "'" + usr_ts.readline().split('\n')[0] + "', "
-    password = "'" + passwords.readline().split('\n')[0] + "', "
+    password = "'" + hash_password(passwords.readline().split('\n')[0]) + "', "
     username = "'" + usernames.readline().split('\n')[0]
     if i != 49:
         username = username + "'\n"

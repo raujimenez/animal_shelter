@@ -1,9 +1,9 @@
 <?php
 session_start();
 if ($_SESSION['p_type'] != 'u' && $_SESSION['p_type'] != 'a')
-    header('Location: login.php');
+    { header('Location: login.php'); exit; }
 if ($_SESSION['p_type'] != 'a')
-    header('Location: inquiry_admin.php');
+    { header('Location: inquiry_admin.php'); exit; }
 include("src/initialization.php");
 $conn = OpenCon();
 $inquiry_row = $_SESSION['inquiry_answer'];
@@ -15,8 +15,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $i_id = $inquiry_row['Inquiry_id'];
     $added_date = date("Y-m-d H:i:s");
     if (!empty($answer)) {
-            $conn->query("INSERT INTO answers VALUES ('$pid','$added_date', '$answer');");
-            $conn->query("UPDATE inquiry SET A_PID='$pid', a_date='$added_date' WHERE Inquiry_id='$i_id';");
+            db_query($conn, "INSERT INTO answers VALUES (?,?, ?);", [$pid, $added_date, $answer]);
+            db_query($conn, "UPDATE inquiry SET A_PID=?, a_date=? WHERE Inquiry_id=?;", [$pid, $added_date, $i_id]);
             header('Location: profile.php');
         }
 }
@@ -54,7 +54,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                 if ($_SESSION['username'] == '')
                                     echo "Profile";
                                 else
-                                    echo "Hi, " . $_SESSION['username'] . "!";
+                                    echo "Hi, " . h($_SESSION['username']) . "!";
                                 ?>
                             </a></li>
                         <li class="break"><a href="inquiry.php">Inquiries</a></li>
@@ -76,19 +76,19 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                             <div class="col-12" style="text-align:center; width:100%; ">
                                 <h3>
                                     <?php
-                                    $result_user = $conn->query("SELECT * from profile where PID='$user_pid';");
+                                    $result_user = db_query($conn, "SELECT * from profile where PID=?;", [$user_pid]);
                                     $result_u = $result_user->fetch_assoc();
-                                    echo $result_u['Uname'] . "'s" . " inquiry about ";
-                                    $result_animal = $conn->query("SELECT * from animal where AID='$aid';");
+                                    echo h($result_u['Uname']) . "'s" . " inquiry about ";
+                                    $result_animal = db_query($conn, "SELECT * from animal where AID=?;", [$aid]);
                                     $result_a = $result_animal->fetch_assoc();
-                                    echo $result_a['Name'] . ": ";
+                                    echo h($result_a['Name']) . ": ";
                                     ?>
                                 </h3>
                                 <p>
                                     "
                                     <?php
                                     $question = $inquiry_row['u_q'];
-                                    echo $question;
+                                    echo h($question);
                                     ?>
                                     "
                                 </p>

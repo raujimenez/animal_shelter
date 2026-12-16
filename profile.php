@@ -5,24 +5,19 @@ include("src/initialization.php");
 $conn = OpenCon();
 
 if (empty($_SESSION['username'])) {
-    header('Location: login.php');
+    header('Location: login.php'); exit;
 }
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $ssn = $_POST['ssn'];
-    $username = $_SESSION['username'];
-    $password = $_SESSION['password'];
-    $sql = "SELECT PID FROM PROFILE WHERE Uname = '$username' AND P_Password = '$password';";
-    $new_result = $conn->query($sql);
-    $row = $new_result->fetch_assoc();
-    $pid = $row['PID'];
+    $pid = $_SESSION['pid'];
     if ($_SESSION['p_type'] == 'u') {
         //make user a admin
-        $conn->query("UPDATE PROFILE SET P_TYPE = 'a', Ssn = '$ssn' WHERE PID = '$pid';");
+        db_query($conn, "UPDATE PROFILE SET P_TYPE = 'a', Ssn = ? WHERE PID = ?;", [$ssn, $pid]);
         $_SESSION['ssn'] = $ssn;
         $_SESSION['p_type'] = 'a';
     } else if ($_SESSION['p_type'] == 'a') {
         //make an admin a user
-        $conn->query("UPDATE PROFILE SET P_TYPE = 'u', Ssn = NULL WHERE PID = '$pid';");
+        db_query($conn, "UPDATE PROFILE SET P_TYPE = 'u', Ssn = NULL WHERE PID = ?;", [$pid]);
         $_SESSION['ssn'] = NULL;
         $_SESSION['p_type'] = 'u';
     }
@@ -35,7 +30,7 @@ $conn->close();
 <head>
     <title>
         <?php
-        echo $_SESSION['username'] . '\'s profile';
+        echo h($_SESSION['username']) . '\'s profile';
         ?>
     </title>
     <meta charset="utf-8" />
@@ -64,7 +59,7 @@ $conn->close();
                                 if ($_SESSION['username'] == '')
                                     echo "Profile";
                                 else
-                                    echo "Hi, " . $_SESSION['username'] . "!";
+                                    echo "Hi, " . h($_SESSION['username']) . "!";
                                 ?>
                             </a></li>
                         <li class="break"><a href="inquiry.php">Inquiries</a></li>
@@ -184,10 +179,10 @@ $conn->close();
                             <header>
                                 <h2>
                                     <?php
-                                    echo "Hello " . $_SESSION['username']
+                                    echo "Hello " . h($_SESSION['username'])
                                     ?>
                                 </h2>
-                                <p>This information is read-only for your purposes. It is recommended you take a picture of your username and password.</p>
+                                <p>This information is read-only for your purposes.</p>
                             </header>
                             <a href="#" class="image featured"><img src="images/lock.jpg" alt="" /></a>
                             <p>
@@ -196,11 +191,10 @@ $conn->close();
                                         <th colspan="2">Information about you</th>
                                     </tr>
                                     <?php
-                                    echo "<tr> <td>Full Name</td>" . "<td>" . $_SESSION['fname'] . " " . $_SESSION['minit'] . ". " . $_SESSION['lname'] . "</td></tr>";
-                                    echo "<tr> <td>Phone Number</td>" . "<td>" . "(" . substr($_SESSION['phone'], 0, 3) . ") - " . substr($_SESSION['phone'], 3, 3) . " - " . substr($_SESSION['phone'], 6, 4) . "</td>";
-                                    echo "<tr> <td>Email</td>" . "<td>" . $_SESSION['email'] . "</td>";
-                                    echo "<tr> <td>Username</td>" . "<td>"  . $_SESSION['username'] . "</td>";
-                                    echo "<tr> <td>Password</td>" . "<td>" . $_SESSION['password'] . "</td>";
+                                    echo "<tr> <td>Full Name</td>" . "<td>" . h($_SESSION['fname']) . " " . h($_SESSION['minit']) . ". " . h($_SESSION['lname']) . "</td></tr>";
+                                    echo "<tr> <td>Phone Number</td>" . "<td>" . "(" . h(substr($_SESSION['phone'], 0, 3)) . ") - " . h(substr($_SESSION['phone'], 3, 3)) . " - " . h(substr($_SESSION['phone'], 6, 4)) . "</td>";
+                                    echo "<tr> <td>Email</td>" . "<td>" . h($_SESSION['email']) . "</td>";
+                                    echo "<tr> <td>Username</td>" . "<td>"  . h($_SESSION['username']) . "</td>";
                                     if ($_SESSION['p_type'] == 'a')
                                         echo "<tr> <td>Account Type</td>" . "<td> Admin </td>";
                                     else
@@ -221,14 +215,14 @@ $conn->close();
                                     <?php
                                     $conn = OpenCon();
                                     $n_pid = $_SESSION['pid'];
-                                    $get_adoptions_sql = "SELECT * FROM adoption where PID=$n_pid;";
-                                    $adoption_aid_arr = $conn->query($get_adoptions_sql);
+                                    $get_adoptions_sql = "SELECT * FROM adoption where PID=?;"; $get_adoptions_sql_params = [$n_pid];
+                                    $adoption_aid_arr = db_query($conn, $get_adoptions_sql, $get_adoptions_sql_params);
                                     while ($adoption_aid = $adoption_aid_arr->fetch_assoc()) {
                                         $new_aid = $adoption_aid['AID'];
-                                        $names = $conn->query("SELECT * from animal where AID=$new_aid;");
+                                        $names = db_query($conn, "SELECT * from animal where AID=?;", [$new_aid]);
                                         $name = $names->fetch_assoc();
-                                        echo "<tr style=\"text-align:center;\"><td>" . $name['Name'] . "</td>";
-                                        echo "<td>" . $adoption_aid['adopt_date'] . "</td>";
+                                        echo "<tr style=\"text-align:center;\"><td>" . h($name['Name']) . "</td>";
+                                        echo "<td>" . h($adoption_aid['adopt_date']) . "</td>";
                                         echo "<td>" . "\$" . number_format($adoption_aid['fee'], 2) . "</td></tr>";
                                     }
                                     $conn->close();
@@ -247,14 +241,14 @@ $conn->close();
                                     <?php
                                     $conn = OpenCon();
                                     $new_pid = $_SESSION['pid'];
-                                    $get_donations_sql = "SELECT * FROM donates_to where PID=$new_pid;";
-                                    $donations_arr = $conn->query($get_donations_sql);
+                                    $get_donations_sql = "SELECT * FROM donates_to where PID=?;"; $get_donations_sql_params = [$new_pid];
+                                    $donations_arr = db_query($conn, $get_donations_sql, $get_donations_sql_params);
                                     while ($donation_aid = $donations_arr->fetch_assoc()) {
                                         $n_aid = $donation_aid['AID'];
-                                        $names_d = $conn->query("SELECT * from animal where AID=$n_aid;");
+                                        $names_d = db_query($conn, "SELECT * from animal where AID=?;", [$n_aid]);
                                         $name_d = $names_d->fetch_assoc();
-                                        echo "<tr style=\"text-align:center;\"><td>" . $name_d['Name'] . "</td>";
-                                        echo "<td>" . $donation_aid['D_date'] . "</td>";
+                                        echo "<tr style=\"text-align:center;\"><td>" . h($name_d['Name']) . "</td>";
+                                        echo "<td>" . h($donation_aid['D_date']) . "</td>";
                                         echo "<td>" . "\$" . number_format($donation_aid['Amount'], 2) . "</td></tr>";
                                     }
                                     $conn->close();
@@ -270,13 +264,13 @@ $conn->close();
                                     <?php
                                     $conn = OpenCon();
                                     $n_pid = $_SESSION['pid'];
-                                    $get_likes_sql = "SELECT * FROM likes where PID=$n_pid;";
-                                    $likes_arr = $conn->query($get_likes_sql);
+                                    $get_likes_sql = "SELECT * FROM likes where PID=?;"; $get_likes_sql_params = [$n_pid];
+                                    $likes_arr = db_query($conn, $get_likes_sql, $get_likes_sql_params);
                                     while ($likes_aid = $likes_arr->fetch_assoc()) {
                                         $new_aid = $likes_aid['AID'];
-                                        $names = $conn->query("SELECT * from animal where AID=$new_aid;");
+                                        $names = db_query($conn, "SELECT * from animal where AID=?;", [$new_aid]);
                                         $name = $names->fetch_assoc();
-                                        echo "<tr style=\"text-align:center;\"><td>" . $name['Name'] . "</td>";
+                                        echo "<tr style=\"text-align:center;\"><td>" . h($name['Name']) . "</td>";
                                     }
                                     $conn->close();
                                     ?>

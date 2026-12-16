@@ -1,15 +1,15 @@
 <?php
 session_start();
 if ($_SESSION['p_type'] != 'u' && $_SESSION['p_type'] != 'a')
-    header('Location: login.php');
+    { header('Location: login.php'); exit; }
 if ($_SESSION['p_type'] != 'a')
-    header('Location: profile.php');
+    { header('Location: profile.php'); exit; }
 include("src/initialization.php");
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $aid = $_POST['aid'];
-    $sql = "SELECT * from animal where AID='$aid'";
+    $sql = "SELECT * from animal where AID=?"; $sql_params = [$aid];
     $conn = OpenCon();
-    $result = $conn->query($sql);
+    $result = db_query($conn, $sql, $sql_params);
     if ($result->num_rows != 1) { } else {
         $_SESSION['inquiry_admin_aid'] = $result->fetch_assoc();
         $row = $result->fetch_assoc();
@@ -50,7 +50,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                 if ($_SESSION['username'] == '')
                                     echo "Profile";
                                 else
-                                    echo "Hi, " . $_SESSION['username'] . "!";
+                                    echo "Hi, " . h($_SESSION['username']) . "!";
                                 ?>
                             </a></li>
                         <li class="break"><a href="inquiry.php">Inquiries</a></li>
@@ -99,23 +99,23 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                     <?php
                                     $conn = OpenCon();
                                     $a_pid = $_SESSION['pid'];
-                                    $get_donation_sql = "SELECT * FROM inquiry where A_PID='$a_pid';";
-                                    $donation_aid_arr = $conn->query($get_donation_sql);
+                                    $get_donation_sql = "SELECT * FROM inquiry where A_PID=?;"; $get_donation_sql_params = [$a_pid];
+                                    $donation_aid_arr = db_query($conn, $get_donation_sql, $get_donation_sql_params);
                                     while ($donation_aid = $donation_aid_arr->fetch_assoc()) {
                                         $aid = $donation_aid['AID'];
                                         $u_pid = $donation_aid['U_PID'];
                                         echo "<tr style=\"text-align:center;\">";
-                                        $result_user = $conn->query("SELECT * from profile where PID='$u_pid';");
+                                        $result_user = db_query($conn, "SELECT * from profile where PID=?;", [$u_pid]);
                                         $result_u = $result_user->fetch_assoc();
-                                        echo "<td>" . $result_u['Uname'] . "</td>";
-                                        $result_aid = $conn->query("SELECT * from animal where AID='$aid';");
+                                        echo "<td>" . h($result_u['Uname']) . "</td>";
+                                        $result_aid = db_query($conn, "SELECT * from animal where AID=?;", [$aid]);
                                         $result_a = $result_aid->fetch_assoc();
-                                        echo "<td>" . $result_a['Name'] . "</td>";
-                                        echo "<td>" . $donation_aid['u_q'] . "</td>";
+                                        echo "<td>" . h($result_a['Name']) . "</td>";
+                                        echo "<td>" . h($donation_aid['u_q']) . "</td>";
                                         $admin_date = $donation_aid['a_date'];
-                                        $result_response = $conn->query("SELECT * from answers where a_date='$admin_date' and admin_id='$a_pid';");
+                                        $result_response = db_query($conn, "SELECT * from answers where a_date=? and admin_id=?;", [$admin_date, $a_pid]);
                                         $result_r = $result_response->fetch_assoc();
-                                        echo "<td>" . $result_r['a_ans'] . "</td>";
+                                        echo "<td>" . h($result_r['a_ans']) . "</td>";
                                         echo "</tr>";
                                     }
                                     $conn->close();

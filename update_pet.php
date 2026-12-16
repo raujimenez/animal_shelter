@@ -1,12 +1,14 @@
 <?php
 session_start();
+//only admins can access this page
+if (($_SESSION['p_type'] ?? '') != 'a') { header('Location: profile.php'); exit; }
 include("src/initialization.php");
 if($_SERVER["REQUEST_METHOD"] == "POST")
 {
     $aid = $_POST['aid'];
-    $sql = "SELECT * from animal where AID='$aid'";
+    $sql = "SELECT * from animal where AID=?"; $sql_params = [$aid];
     $conn = OpenCon();
-    $result = $conn->query($sql);
+    $result = db_query($conn, $sql, $sql_params);
     if($result->num_rows != 1) { }
     else{
         $_SESSION['curr_aid'] = $result->fetch_assoc();
@@ -47,7 +49,7 @@ if($_SERVER["REQUEST_METHOD"] == "POST")
                                 if ($_SESSION['username'] == '')
                                     echo "Profile";
                                 else
-                                    echo "Hi, " . $_SESSION['username'] . "!";
+                                    echo "Hi, " . h($_SESSION['username']) . "!";
                                 ?>
                             </a></li>
                         <li class="break"><a href="inquiry.php">Inquiries</a></li>

@@ -1,7 +1,7 @@
 <?php
 session_start();
 if($_SESSION['p_type'] != 'u' && $_SESSION['p_type'] != 'a')
-    header('Location: login.php');
+    { header('Location: login.php'); exit; }
 include("src/initialization.php");
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $conditional = false;
@@ -12,87 +12,60 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $a_type       = "";
     $sex          = "";
     $kid_friendly = "";
-    $sql = "SELECT * from animal";
+    $where = [];
+    $params = [];
     if(!empty($_POST['name']))
     {
-        if($conditional == false)
-        {
-            $sql .= "WHERE ";
-            $conditional = true;
-        }
         $name = $_POST['name'];
         $_SESSION['f_name'] = $name;
-        $sql .= " Name='" .$name . "' "; 
+        $where[] = "Name=?";
+        $params[] = $name;
     }
     if(!empty($_POST['vac']))
     {
-        if($conditional == false)
-        {
-            $sql .= "WHERE ";
-            $conditional = true;
-        }
         $vac = $_POST['vac'];
         $_SESSION['f_vac'] = $vac;
-        $sql .= " is_vac=" . $vac . " "; 
+        $where[] = "is_vac=?";
+        $params[] = (int)$vac;
     }
     if(!empty($_POST['breed']))
     {
-        if($conditional == false)
-        {
-            $sql .= "WHERE ";
-            $conditional = true;
-        }
         $breed = $_POST['breed'];
         $_SESSION['f_breed'] = $breed;
-        $sql .= " Breed='" .$breed . "' "; 
+        $where[] = "Breed=?";
+        $params[] = $breed;
     }
     if(!empty($_POST['color']))
     {
-        if($conditional == false)
-        {
-            $sql .= "WHERE ";
-            $conditional = true;
-        }
         $color = $_POST['color'];
         $_SESSION['f_color'] = $color;
-        $sql .= " Color='" .$color . "' "; 
+        $where[] = "Color=?";
+        $params[] = $color;
     }
     if(!empty($_POST['a_type']))
     {
-        if($conditional == false)
-        {
-            $sql .= "WHERE ";
-            $conditional = true;
-        }
         $a_type = $_POST['a_type'];
         $_SESSION['f_a_type'] = $a_type;
-        $sql .= " A_TYPE='" .$a_type . "' "; 
+        $where[] = "A_TYPE=?";
+        $params[] = $a_type;
     }
     if(!empty($_POST['sex']))
     {
-        if($conditional == false)
-        {
-            $sql .= "WHERE ";
-            $conditional = true;
-        }
         $sex = $_POST['sex'];
         $_SESSION['f_sex'] = $sex;
-        $sql .= " Sex='" .$sex . "' "; 
+        $where[] = "Sex=?";
+        $params[] = $sex;
     }
     if(!empty($_POST['kid_friendly']))
     {
-        if($conditional == false)
-        {
-            $sql .= "WHERE ";
-            $conditional = true;
-        }
         $kid_friendly = $_POST['kid_friendly'];
         $_SESSION['f_kid_friendly'] = $kid_friendly;
-        $sql .= " is_kid_friendly=" .$kid_friendly . " "; 
+        $where[] = "is_kid_friendly=?";
+        $params[] = (int)$kid_friendly;
     }
-    $sql .= ";";
+    $sql = "SELECT * from animal" . (count($where) ? " WHERE " . implode(" and ", $where) : "") . ";";
     $conn = OpenCon();
-    $result = $conn->query($sql);
+    $result = db_query($conn, $sql, $params);
     if ($result->num_rows < 0) { } else {
         $_SESSION['f_name'] = $name;
         $_SESSION['f_vac'] = $vac;
@@ -138,7 +111,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                 if ($_SESSION['username'] == '')
                                     echo "Profile";
                                 else
-                                    echo "Hi, " . $_SESSION['username'] . "!";
+                                    echo "Hi, " . h($_SESSION['username']) . "!";
                                 ?>
                             </a></li>
                         <li class="break"><a href="inquiry.php">Inquiries</a></li>

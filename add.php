@@ -2,7 +2,7 @@
 session_start();
 //only admins can access this page
 if ($_SESSION['p_type'] != 'a')
-    header('Location: profile.php');
+    { header('Location: profile.php'); exit; }
 
 include("src/initialization.php");
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
@@ -22,14 +22,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $description = $_POST["description"];
     $added_date = date("Y-m-d H:i:s");
     $breed = $_POST["breed"];
-    $sql = "INSERT INTO animal (Added_by, Name, A_TYPE, Sex, Color, Diet, Available, Weight, Height, DoB, is_kid_friendly, is_vac, Description, A_date, breed) VALUES 
-    ('$admin_id','$name', '$a_type', '$sex', '$color', '$diet', $is_available, '$weight', '$height', '$dob', $is_kid_friendly, $is_vac, '$description', '$added_date', '$breed');";
-    if ($conn->query($sql) == true) {
-        $new_sql = "SELECT AID FROM ANIMAL WHERE Name='$name' and DoB='$dob';";
-        $result = $conn->query($new_sql);
-        $row = $result->fetch_assoc();
+    $sql = "INSERT INTO animal (Added_by, Name, A_TYPE, Sex, Color, Diet, Available, Weight, Height, DoB, is_kid_friendly, is_vac, Description, A_date, breed) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);";
+    $params = [$admin_id, $name, $a_type, $sex, $color, $diet, (int)$is_available, $weight, $height, $dob, (int)$is_kid_friendly, (int)$is_vac, $description, $added_date, $breed];
+    if (db_query($conn, $sql, $params) == true) {
         $_SESSION['a_type'] = $a_type;
-        $_SESSION['NEW_AID'] = $row['AID'];
+        $_SESSION['NEW_AID'] = $conn->insert_id;
         header('Location: insert_to_group.php');
     }else{
         //go back to profile if it fails
@@ -71,7 +68,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                                 if ($_SESSION['username'] == '')
                                     echo "Profile";
                                 else
-                                    echo "Hi, " . $_SESSION['username'] . "!";
+                                    echo "Hi, " . h($_SESSION['username']) . "!";
                                 ?>
                             </a></li>
                         <li class="break"><a href="inquiry.php">Inquiries</a></li>
